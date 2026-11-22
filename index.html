@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06060a">
+<meta name="application-version" content="1.0.0">
+<meta name="application-name" content="MyPassword Vault">
+<meta name="description" content="A local encrypted personal vault for passwords and sensitive records.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; worker-src 'self' blob:;">
+<title>MyPassword Vault — v1.0.0</title>
+<link rel="icon" id="favicon">
+<script async src="https://cdn.jsdelivr.net/npm/argon2-browser@1.18.0/dist/argon2-bundled.min.js"
+        onload="window.__argon2Ready=true" onerror="window.__argon2Ready=false"></script>
+<style>
+/* ============ 25 PREMIUM THEMES ============ */
+body[data-theme="royal"]{--bg:#06060a;--bg2:#0d0d16;--panel:#12121c;--panel2:#1a1a28;--accent:#d4af37;--accent2:#f8e9ab;--accent3:#8a6d1a;--text:#f2f2f7;--muted:#93939f;--line:rgba(212,175,55,.22);--glow1:rgba(212,175,55,.15);--glow2:rgba(212,175,55,.07);--ink:#1a1405;--danger:#e5484d;--ok:#2fbf71;}
+body[data-theme="sapphire"]{--bg:#04070f;--bg2:#0a1120;--panel:#0f1729;--panel2:#16203a;--accent:#5aa9ff;--accent2:#c9e4ff;--accent3:#1c5fa8;--text:#eef4ff;--muted:#8b9ab5;--line:rgba(90,169,255,.22);--glow1:rgba(90,169,255,.15);--glow2:rgba(90,169,255,.07);--ink:#02101f;--danger:#e5484d;--ok:#2fbf71;}
+body[data-theme="emerald"]{--bg:#030a07;--bg2:#08150f;--panel:#0d1c15;--panel2:#12271d;--accent:#3ddc97;--accent2:#c4ffe6;--accent3:#127a4d;--text:#eafff5;--muted:#84a596;--line:rgba(61,220,151,.22);--glow1:rgba(61,220,151,.15);--glow2:rgba(61,220,151,.07);--ink:#03130c;--danger:#e5484d;--ok:#2fbf71;}
+body[data-theme="crimson"]{--bg:#0c0306;--bg2:#180810;--panel:#200b14;--panel2:#2c101c;--accent:#ff5c7a;--accent2:#ffd0da;--accent3:#a01933;--text:#fff0f4;--muted:#b08a95;--line:rgba(255,92,122,.22);--glow1:rgba(255,92,122,.15);--glow2:rgba(255,92,122,.07);--ink:#20040c;--danger:#ff4d4d;--ok:#2fbf71;}
+body[data-theme="platinum"]{--bg:#eef0f5;--bg2:#ffffff;--panel:#ffffff;--panel2:#f2f4f8;--accent:#5b6472;--accent2:#2b3140;--accent3:#9aa3b2;--text:#12141a;--muted:#6b7280;--line:rgba(0,0,0,.09);--glow1:rgba(120,130,150,.12);--glow2:rgba(120,130,150,.07);--ink:#ffffff;--danger:#dc2626;--ok:#16a34a;}
+body[data-theme="midnight"]{--bg:#080614;--bg2:#0f0b22;--panel:#16112e;--panel2:#1f1740;--accent:#a78bfa;--accent2:#ddd6fe;--accent3:#5b21b6;--text:#f4f1ff;--muted:#9d94c4;--line:rgba(167,139,250,.22);--glow1:rgba(167,139,250,.15);--glow2:rgba(167,139,250,.07);--ink:#0c0720;--danger:#f43f5e;--ok:#22c55e;}
+body[data-theme="sunset"]{--bg:#150806;--bg2:#1f0d09;--panel:#2b120d;--panel2:#3a1812;--accent:#ff8a4c;--accent2:#ffd5b3;--accent3:#a8481f;--text:#fff5ef;--muted:#b89888;--line:rgba(255,138,76,.22);--glow1:rgba(255,138,76,.16);--glow2:rgba(255,138,76,.07);--ink:#2a0f08;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="ocean"]{--bg:#02141a;--bg2:#062028;--panel:#0a2c36;--panel2:#0f3a46;--accent:#22d3ee;--accent2:#a5f3fc;--accent3:#0e7490;--text:#ecfeff;--muted:#7fb4bd;--line:rgba(34,211,238,.22);--glow1:rgba(34,211,238,.16);--glow2:rgba(34,211,238,.07);--ink:#032126;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="rose"]{--bg:#12060a;--bg2:#1d0a10;--panel:#281017;--panel2:#371620;--accent:#f472b6;--accent2:#fbcfe8;--accent3:#9d174d;--text:#fff1f5;--muted:#bb8a9c;--line:rgba(244,114,182,.22);--glow1:rgba(244,114,182,.16);--glow2:rgba(244,114,182,.07);--ink:#280a14;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="neon"]{--bg:#04060a;--bg2:#070b14;--panel:#0c1420;--panel2:#111c2e;--accent:#22d3ee;--accent2:#67e8f9;--accent3:#0891b2;--text:#e6feff;--muted:#6f95a3;--line:rgba(34,211,238,.28);--glow1:rgba(34,211,238,.22);--glow2:rgba(236,72,153,.10);--ink:#041418;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="obsidian"]{--bg:#000000;--bg2:#0a0a0a;--panel:#121212;--panel2:#1c1c1c;--accent:#a1a1aa;--accent2:#e4e4e7;--accent3:#52525b;--text:#f4f4f5;--muted:#71717a;--line:rgba(255,255,255,.12);--glow1:rgba(255,255,255,.08);--glow2:rgba(255,255,255,.04);--ink:#18181b;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="amethyst"]{--bg:#0f0614;--bg2:#180a20;--panel:#22102e;--panel2:#2e1640;--accent:#c084fc;--accent2:#e9d5ff;--accent3:#7e22ce;--text:#faf5ff;--muted:#a78bfa;--line:rgba(192,132,252,.22);--glow1:rgba(192,132,252,.15);--glow2:rgba(192,132,252,.07);--ink:#1e0b2b;--danger:#f43f5e;--ok:#22c55e;}
+body[data-theme="coral"]{--bg:#1a0f0c;--bg2:#26140f;--panel:#331a14;--panel2:#42221a;--accent:#fb923c;--accent2:#fed7aa;--accent3:#c2410c;--text:#fff7ed;--muted:#c29076;--line:rgba(251,146,60,.22);--glow1:rgba(251,146,60,.15);--glow2:rgba(251,146,60,.07);--ink:#2a1209;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="copper"]{--bg:#12100e;--bg2:#1c1916;--panel:#282320;--panel2:#35302c;--accent:#d97706;--accent2:#fde68a;--accent3:#92400e;--text:#fffbeb;--muted:#a8a29e;--line:rgba(217,119,6,.25);--glow1:rgba(217,119,6,.18);--glow2:rgba(217,119,6,.08);--ink:#241404;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="mint"]{--bg:#e8f5f0;--bg2:#ffffff;--panel:#ffffff;--panel2:#f0fdf4;--accent:#059669;--accent2:#d1fae5;--accent3:#047857;--text:#022c22;--muted:#64748b;--line:rgba(5,150,105,.15);--glow1:rgba(5,150,105,.10);--glow2:rgba(5,150,105,.05);--ink:#ffffff;--danger:#dc2626;--ok:#059669;}
+body[data-theme="lavender"]{--bg:#f5f3ff;--bg2:#ffffff;--panel:#ffffff;--panel2:#ede9fe;--accent:#7c3aed;--accent2:#ddd6fe;--accent3:#5b21b6;--text:#2e1065;--muted:#64748b;--line:rgba(124,58,237,.15);--glow1:rgba(124,58,237,.10);--glow2:rgba(124,58,237,.05);--ink:#ffffff;--danger:#dc2626;--ok:#16a34a;}
+body[data-theme="ivory"]{--bg:#fdfbf7;--bg2:#ffffff;--panel:#ffffff;--panel2:#f5f0e8;--accent:#b45309;--accent2:#fde68a;--accent3:#92400e;--text:#292524;--muted:#78716c;--line:rgba(180,83,9,.15);--glow1:rgba(180,83,9,.10);--glow2:rgba(180,83,9,.05);--ink:#ffffff;--danger:#dc2626;--ok:#16a34a;}
+body[data-theme="navy"]{--bg:#0a1128;--bg2:#101a38;--panel:#17234a;--panel2:#1f2d5c;--accent:#60a5fa;--accent2:#bfdbfe;--accent3:#1e40af;--text:#eff6ff;--muted:#94a3b8;--line:rgba(96,165,250,.22);--glow1:rgba(96,165,250,.15);--glow2:rgba(96,165,250,.07);--ink:#0c1838;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="champagne"]{--bg:#1a1714;--bg2:#24201b;--panel:#302b24;--panel2:#3d362e;--accent:#eab308;--accent2:#fef08a;--accent3:#a16207;--text:#fefce8;--muted:#a8a29e;--line:rgba(234,179,8,.25);--glow1:rgba(234,179,8,.15);--glow2:rgba(234,179,8,.07);--ink:#241c04;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="forest"]{--bg:#05140d;--bg2:#0a1f14;--panel:#0f2a1c;--panel2:#153824;--accent:#4ade80;--accent2:#bbf7d0;--accent3:#166534;--text:#f0fdf4;--muted:#86efac;--line:rgba(74,222,128,.22);--glow1:rgba(74,222,128,.15);--glow2:rgba(74,222,128,.07);--ink:#061d11;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="bordeaux"]{--bg:#100508;--bg2:#1b080d;--panel:#260e16;--panel2:#34131e;--accent:#b76e79;--accent2:#f0c7ce;--accent3:#6d263b;--text:#fff3f5;--muted:#c29aa5;--line:rgba(183,110,121,.24);--glow1:rgba(183,110,121,.16);--glow2:rgba(109,38,59,.10);--ink:#210811;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="jade-empire"]{--bg:#03100c;--bg2:#071a13;--panel:#0d251b;--panel2:#153528;--accent:#9bc7a5;--accent2:#d9f0df;--accent3:#467b5a;--text:#effaf2;--muted:#8fb6a0;--line:rgba(155,199,165,.22);--glow1:rgba(155,199,165,.15);--glow2:rgba(70,123,90,.08);--ink:#07170d;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="abyss"]{--bg:#03090d;--bg2:#07131a;--panel:#0b2029;--panel2:#12303b;--accent:#70c6c8;--accent2:#c4f0ed;--accent3:#276b78;--text:#effcff;--muted:#8baeb8;--line:rgba(112,198,200,.22);--glow1:rgba(112,198,200,.16);--glow2:rgba(39,107,120,.08);--ink:#04161a;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="bronze-luxe"]{--bg:#100b06;--bg2:#1b1209;--panel:#281b0e;--panel2:#382514;--accent:#c18a52;--accent2:#f0d4a8;--accent3:#79502a;--text:#fff8ed;--muted:#b9a184;--line:rgba(193,138,82,.24);--glow1:rgba(193,138,82,.16);--glow2:rgba(121,80,42,.08);--ink:#1c1005;--danger:#ef4444;--ok:#22c55e;}
+body[data-theme="opal"]{--bg:#090b12;--bg2:#111722;--panel:#19212d;--panel2:#222d3b;--accent:#a9c7d8;--accent2:#e4f3f8;--accent3:#607f96;--text:#f4fbff;--muted:#9baebc;--line:rgba(169,199,216,.22);--glow1:rgba(169,199,216,.15);--glow2:rgba(96,127,150,.08);--ink:#0b1720;--danger:#ef4444;--ok:#22c55e;}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none;overscroll-behavior-y:none;touch-action:pan-x pan-y}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;transition:background .35s,color .35s;-webkit-user-select:none;user-select:none;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 15% -5%,var(--glow1),transparent 55%),radial-gradient(ellipse at 90% 105%,var(--glow2),transparent 55%);}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;outline:none;-webkit-user-select:text;user-select:text}
+
+.screen{position:fixed;inset:0;z-index:1;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+#screen-setup,#screen-unlock{align-items:center;justify-content:center;padding:22px}
+.auth-wrap{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center}
+.crest{position:relative;width:130px;height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.crest .crest-svg{width:104px;height:104px;position:relative;z-index:2;filter:drop-shadow(0 14px 30px var(--glow1))}
+.halo{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line);box-shadow:0 0 50px var(--glow1),inset 0 0 38px var(--glow2);animation:pulse 3.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.14);opacity:1}}
+.brand{font-family:Georgia,'Times New Roman',serif;font-size:32px;letter-spacing:3px;margin:6px 0 2px;text-align:center;background:linear-gradient(100deg,var(--accent3),var(--accent2) 25%,var(--accent) 50%,var(--accent2) 75%,var(--accent3));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;}
+@keyframes shine{0%{background-position:0% center}100%{background-position:220% center}}
+.sub{font-size:11.5px;letter-spacing:3.2px;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.card-panel{width:100%;background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);}
+.flabel{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:block;font-weight:600}
+.pin-inp{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px 16px;color:var(--text);font-size:22px;letter-spacing:9px;text-align:center;}
+.pin-inp::placeholder{letter-spacing:9px;color:var(--muted);opacity:.55}
+.pin-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow1)}
+.hint{font-size:12px;color:var(--muted);min-height:17px;margin:8px 0 12px;text-align:center}
+.hint.err{color:var(--danger);font-weight:600}
+.btn{border-radius:14px;padding:14px 18px;font-size:14px;font-weight:700;letter-spacing:.6px;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.full{width:100%}
+.btn.gold{background:linear-gradient(135deg,var(--accent2),var(--accent) 48%,var(--accent3));color:var(--ink);box-shadow:0 8px 24px var(--glow1)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.small{padding:10px 14px;font-size:12.5px;border-radius:11px}
+.btn:disabled{opacity:.6;pointer-events:none;}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+.linkbtn{color:var(--muted);font-size:12.5px;margin-top:14px;width:100%;text-decoration:underline;text-underline-offset:3px;padding:8px}
+
+#screen-app{background:transparent}
+.topbar{display:flex;align-items:center;gap:11px;padding:14px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--bg2),transparent);position:relative;z-index:3;}
+.logo-mini{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);}
+.logo-mini svg{width:100%;height:100%;display:block}
+.topbar h2{flex:1;margin:0;font-size:15.5px;font-weight:700;letter-spacing:1.4px;font-family:Georgia,serif;color:var(--accent2)}
+.icon-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:15px;display:grid;place-items:center;transition:transform .12s}
+.icon-btn:active{transform:scale(.92)}
+
+#mainView{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 110px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+#mainView::-webkit-scrollbar{width:0}
+
+.searchbar{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:12px}
+.searchbar input{flex:1;background:none;border:none;color:var(--text);font-size:14px;min-width:0}
+.searchbar input::placeholder{color:var(--muted)}
+.s-ico{color:var(--muted);font-size:16px}
+
+.segment{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;}
+.segment::-webkit-scrollbar{display:none}
+.segment button{flex:0 0 auto;padding:9px 16px;border-radius:11px;font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);transition:.2s;white-space:nowrap;scroll-snap-align:start;}
+.segment button.active{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--ink);box-shadow:0 4px 14px var(--glow1)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:7px 14px;border-radius:99px;font-size:12.5px;transition:.2s}
+.chip.active{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--ink);border-color:transparent;font-weight:700}
+
+.group{margin-bottom:16px}
+.group-head{font-family:Georgia,serif;font-size:13px;letter-spacing:3px;color:var(--accent);padding:2px 0 8px;border-bottom:1px solid var(--line);margin-bottom:9px}
+.card{display:flex;align-items:center;gap:12px;background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:15px;padding:12px 13px;margin-bottom:9px;transition:transform .14s,border-color .2s;animation:riseIn .3s ease both;}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card:active{transform:scale(.985);border-color:var(--accent)}
+.avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;font-weight:800;font-size:16px;color:var(--ink);background:linear-gradient(135deg,var(--accent2),var(--accent3));box-shadow:0 4px 14px var(--glow1);}
+.avatar.lg{width:60px;height:60px;font-size:24px;border-radius:18px}
+.cmain{flex:1;min-width:0}
+.ctitle{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.star{color:var(--accent);font-size:12px}
+.chev{color:var(--muted);font-size:20px;opacity:.55}
+.empty{text-align:center;color:var(--muted);padding:70px 20px;font-size:14px;line-height:2}
+.empty span{font-size:12.5px;opacity:.75}
+
+.tabbar{position:absolute;left:0;right:0;bottom:0;display:flex;z-index:4;background:linear-gradient(0deg,var(--bg) 55%,transparent);padding:8px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);backdrop-filter:blur(14px);}
+.tabbar button{flex:1;color:var(--muted);font-size:10.5px;letter-spacing:.6px;padding:8px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.2s;font-weight:700}
+.tabbar button .ti{font-size:18px;line-height:1}
+.tabbar button.active{color:var(--accent)}
+.tabbar button.active .ti{filter:drop-shadow(0 0 8px var(--accent))}
+#fab{position:absolute;right:18px;bottom:96px;width:60px;height:60px;border-radius:22px;z-index:5;background:linear-gradient(135deg,var(--accent2),var(--accent) 50%,var(--accent3));color:var(--ink);font-size:32px;font-weight:300;line-height:1;box-shadow:0 12px 32px var(--glow1),0 0 0 1px rgba(255,255,255,.1) inset,0 0 0 6px var(--glow2);display:grid;place-items:center;transition:transform .15s;}
+#fab:active{transform:scale(.9) rotate(90deg)}
+
+.section{margin-bottom:22px}
+.section-title{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);margin:0 0 10px 4px;font-weight:800}
+.sitem{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:15px;padding:15px 16px;margin-bottom:9px;transition:transform .12s;cursor:pointer;}
+.sitem:active{transform:scale(.985)}
+.sitem .st{flex:1;font-size:14px;font-weight:500;color:var(--text);}
+.sitem .sv{font-size:13px;color:var(--muted);font-weight:500;}
+.sitem.danger{border-color:rgba(229,72,77,.4)}
+.sitem.danger .st{color:var(--danger);font-weight:600}
+.sitem.danger .sv{color:var(--danger);opacity:.8;}
+
+.switch{position:relative;width:46px;height:26px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;transition:.25s;flex-shrink:0}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.25s}
+.switch.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:transparent}
+.switch.on::after{left:22px;background:var(--ink)}
+
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 10px;padding:12px 4px 8px;justify-items:center;}
+.themewrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;padding:6px 3px;border-radius:13px;transition:background .2s,transform .2s;}
+.themewrap:has(.tdot.sel){background:linear-gradient(145deg,var(--glow1),transparent);}
+.tdot{padding:0;appearance:none;width:100%;aspect-ratio:1;max-width:46px;border-radius:15px;border:1px solid rgba(255,255,255,.16);position:relative;transition:transform .15s,box-shadow .2s;box-shadow:0 5px 15px rgba(0,0,0,.26),0 1px 0 rgba(255,255,255,.12) inset;cursor:pointer;}
+.tdot:active{transform:scale(.92)}
+.tdot.sel{border:2px solid var(--accent2);box-shadow:0 0 0 3px var(--glow1),0 8px 20px var(--glow1),0 1px 0 rgba(255,255,255,.16) inset}
+.tdot.sel::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;text-shadow:0 1px 5px #000;font-size:14px}
+.tname{font-size:9.5px;color:var(--muted);text-align:center;letter-spacing:.2px;font-weight:650;white-space:normal;overflow-wrap:anywhere;line-height:1.25;width:100%;}
+.storage-note{font-size:11.5px;line-height:1.55;color:var(--muted);padding:2px 4px 4px}.storage-status{font-size:12px;color:var(--text);font-weight:600}.storage-status.warn{color:var(--danger)}
+
+.about{background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:24px 20px;text-align:center}
+.about .gem{width:86px;height:86px;margin:0 auto 10px;display:block}
+.about h3{font-family:Georgia,serif;font-size:20px;letter-spacing:2px;margin:6px 0 4px;background:linear-gradient(100deg,var(--accent3),var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.about p{margin:5px 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+.about .dev{color:var(--text);font-size:14.5px;font-weight:700;letter-spacing:.5px}
+.about .copyline{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+
+.modal-wrap{position:fixed;inset:0;z-index:500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s;}
+.modal-wrap.show{opacity:1}
+.modal{width:100%;max-width:460px;max-height:90vh;overflow-y:auto;background:linear-gradient(170deg,var(--panel),var(--bg2));border:1px solid var(--line);border-bottom:none;border-radius:24px 24px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .28s cubic-bezier(.2,.9,.25,1);box-shadow:0 -18px 60px rgba(0,0,0,.55);}
+.modal-wrap.show .modal{transform:translateY(0)}
+.modal::-webkit-scrollbar{width:0}
+.mtitle{font-family:Georgia,serif;font-size:19px;letter-spacing:1.5px;margin:0 0 14px;color:var(--accent2);text-align:center}
+.mtext{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 16px;text-align:center}
+.mtext.warn{color:var(--danger);font-weight:600}
+.inp{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--text);font-size:14px;margin-bottom:14px}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow1)}
+textarea.inp{resize:none;line-height:1.5}
+.file-in{width:100%;background:var(--panel2);border:1px dashed var(--line);border-radius:13px;padding:13px;color:var(--muted);font-size:12.5px;margin-bottom:14px}
+
+.dfield{margin-bottom:14px}
+.dfield-label{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:0 0 7px;font-weight:700;display:block}
+.drow{display:flex;flex-direction:column;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 13px;}
+.dval{font-size:13.5px;line-height:1.55;word-break:break-all;overflow-wrap:anywhere;min-width:0;width:100%;white-space:pre-wrap;}
+.dval.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.6px}
+.dactions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.mini{background:var(--panel);border:1px solid var(--line);color:var(--accent);border-radius:9px;padding:7px 11px;font-size:11px;font-weight:800;letter-spacing:.4px;}
+.mini:active{transform:scale(.93)}
+.notebox{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 13px;font-size:13px;line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-word;}
+.detail-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.dtitle{font-size:17px;font-weight:700;word-break:break-word}
+.dsub{font-size:12px;color:var(--muted);margin-top:3px}
+.divider{height:1px;background:var(--line);margin:16px 0}
+
+.editor-screen{position:fixed;inset:0;z-index:600;display:none;flex-direction:column;background:radial-gradient(ellipse at 50% -10%,var(--glow1),transparent 45%),radial-gradient(ellipse at 50% 110%,var(--glow2),transparent 45%),linear-gradient(170deg,var(--bg2),var(--bg));animation:editorIn .32s cubic-bezier(.2,.9,.25,1);}
+.editor-screen.show{display:flex}
+@keyframes editorIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.ed-header{padding:14px 18px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);flex-shrink:0;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);position:relative;z-index:2;}
+.ed-back{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);display:grid;place-items:center;font-size:18px;color:var(--accent);transition:transform .12s;}
+.ed-back:active{transform:scale(.92)}
+.ed-title{flex:1;font-family:Georgia,serif;font-size:16px;letter-spacing:1.8px;background:linear-gradient(100deg,var(--accent3),var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;}
+.ed-hero{padding:22px 20px 16px;text-align:center;position:relative;flex-shrink:0;overflow:hidden;}
+.ed-hero::before{content:'';position:absolute;left:50%;top:-60px;width:320px;height:320px;transform:translateX(-50%);background:radial-gradient(circle,var(--glow1),transparent 65%);pointer-events:none;}
+.ed-hero::after{content:'';position:absolute;left:20%;right:20%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55;}
+.ed-hero .gem-big{width:92px;height:92px;margin:0 auto 12px;display:block;filter:drop-shadow(0 14px 34px var(--glow1));animation:heroFloat 4s ease-in-out infinite;position:relative;z-index:1;}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.ed-hero h3{margin:0;font-family:Georgia,serif;font-size:21px;letter-spacing:2.8px;position:relative;z-index:1;background:linear-gradient(100deg,var(--accent3),var(--accent2),var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;}
+.ed-hero p{margin:8px 0 0;font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;position:relative;z-index:1;font-weight:600;}
+.ed-body{flex:1;overflow-y:auto;padding:16px 16px 150px;-webkit-overflow-scrolling:touch}
+.ed-body::-webkit-scrollbar{width:0}
+.form-card{position:relative;background:linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.005) 60%,transparent);border:1px solid var(--line);border-radius:22px;padding:18px 14px 6px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;}
+.form-card::before{content:'';position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.7;}
+.form-card::after{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,var(--glow1),transparent 65%);pointer-events:none;}
+.form-card-title{font-family:Georgia,serif;font-size:11.5px;letter-spacing:3.4px;text-transform:uppercase;color:var(--accent);margin:0 0 16px;display:flex;align-items:center;gap:10px;font-weight:700;}
+.form-card-title::before,.form-card-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--accent3),transparent);}
+.form-card-title .fc-icon{font-size:14px;filter:drop-shadow(0 0 6px var(--glow1));}
+.field{margin-bottom:14px}
+.field-label{display:block;font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin:0 0 8px 4px;font-weight:700;}
+.inp-wrap{position:relative}
+.inp-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--accent);opacity:.9;pointer-events:none;z-index:2;filter:drop-shadow(0 0 4px var(--glow1));}
+.inp-wrap.ta .inp-icon{top:18px;transform:none}
+.field-inp{width:100%;background:linear-gradient(145deg,rgba(0,0,0,.3),rgba(0,0,0,.14));border:1px solid var(--line);border-radius:15px;padding:15px 16px 15px 44px;color:var(--text);font-size:14.5px;font-weight:500;transition:all .25s ease;letter-spacing:.15px;}
+.field-inp:focus{border-color:var(--accent);background:linear-gradient(145deg,rgba(0,0,0,.15),rgba(0,0,0,.05));box-shadow:0 0 0 3px var(--glow1),0 10px 26px var(--glow2),inset 0 1px 0 rgba(255,255,255,.06);}
+.field-inp::placeholder{color:var(--muted);opacity:.5}
+textarea.field-inp{resize:none;line-height:1.6;min-height:88px;padding-left:44px}
+.pw-field{display:flex;gap:9px;align-items:stretch}
+.pw-field .inp-wrap{flex:1;min-width:0}
+.icon-mini{width:52px;flex-shrink:0;background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:15px;color:var(--accent);font-size:16px;display:grid;place-items:center;transition:transform .12s,box-shadow .2s;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+.icon-mini:active{transform:scale(.94);box-shadow:0 4px 12px var(--glow1)}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat-pill{position:relative;overflow:hidden;padding:12px 4px;border-radius:13px;background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--muted);transition:transform .15s,color .2s;text-align:center;cursor:pointer;}
+.cat-pill::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent2),var(--accent));opacity:0;transition:opacity .25s;}
+.cat-pill>span{position:relative;z-index:1}
+.cat-pill:active{transform:scale(.94)}
+.cat-pill.active{color:var(--ink);border-color:transparent;box-shadow:0 8px 20px var(--glow1)}
+.cat-pill.active::before{opacity:1}
+.sugg-label{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin:0 0 10px 4px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.sugg-label span{color:var(--accent);text-transform:none;letter-spacing:.3px;font-size:10.5px;font-weight:600;opacity:.85;}
+.sugg-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;}
+.sugg-row::-webkit-scrollbar{display:none}
+.sugg{white-space:nowrap;padding:9px 15px;border-radius:99px;font-size:12.5px;font-weight:700;background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);color:var(--text);display:flex;align-items:center;gap:8px;transition:transform .12s,border-color .2s;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+.sugg:active{transform:scale(.94);border-color:var(--accent)}
+.sugg .dot{width:9px;height:9px;border-radius:50%;background:var(--sc,var(--accent));box-shadow:0 0 10px var(--sc,var(--accent));flex-shrink:0;}
+.gold-divider{height:1px;margin:8px 12px 18px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55;position:relative;}
+.gold-divider::after{content:'✦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);padding:0 10px;color:var(--accent);font-size:12px;filter:drop-shadow(0 0 6px var(--glow1));}
+.ed-footer{position:absolute;left:0;right:0;bottom:0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 55%,transparent);display:flex;gap:10px;border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+.ed-footer .btn{flex:1;padding:16px 18px;font-size:14.5px;letter-spacing:1px}
+.ed-footer .btn.gold{background:linear-gradient(135deg,var(--accent2),var(--accent) 45%,var(--accent3));box-shadow:0 12px 30px var(--glow1),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.2);}
+.ed-footer .btn.gold:active{transform:scale(.97)}
+
+#toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);z-index:900;background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--ink);padding:11px 22px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 10px 30px var(--glow1);max-width:88vw;text-align:center;}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.royal{position:fixed;inset:0;z-index:999;display:none;pointer-events:none;background:#050509}
+.royal.show{display:block}
+.royal-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(212,175,55,.20),transparent 45%),radial-gradient(circle at 50% 50%,#12121c,#050509 70%);opacity:0;transition:opacity .5s;}
+.royal.show .royal-bg{opacity:1}
+.royal-rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;transform:translate(-50%,-50%) scale(0);background:conic-gradient(from 0deg,transparent 0deg,rgba(212,175,55,.35) 20deg,transparent 40deg,transparent 80deg,rgba(212,175,55,.3) 100deg,transparent 120deg,transparent 160deg,rgba(212,175,55,.32) 180deg,transparent 200deg,transparent 240deg,rgba(212,175,55,.3) 260deg,transparent 280deg,transparent 320deg,rgba(212,175,55,.32) 340deg,transparent 360deg);opacity:0;transition:transform 1.6s cubic-bezier(.15,.85,.25,1),opacity .8s;animation:raySpin 12s linear infinite;}
+@keyframes raySpin{to{transform:translate(-50%,-50%) scale(1) rotate(360deg)}}
+.royal.show.animate .royal-rays{transform:translate(-50%,-50%) scale(1);opacity:.55}
+.royal-shield{position:absolute;left:50%;top:50%;width:170px;height:170px;transform:translate(-50%,-50%) scale(0) rotate(-30deg);transition:transform 1.1s cubic-bezier(.2,1.4,.4,1),opacity .6s;filter:drop-shadow(0 0 40px rgba(212,175,55,.9));}
+.royal.show.animate .royal-shield{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+.royal-ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid rgba(212,175,55,.5);transform:translate(-50%,-50%) scale(0);transition:transform 1.4s ease-out,opacity 1.4s ease-out;opacity:0;}
+.royal.show.animate .royal-ring{transform:translate(-50%,-50%) scale(1);opacity:1}
+.royal-ring.r1{width:230px;height:230px;transition-delay:.1s}
+.royal-ring.r2{width:340px;height:340px;transition-delay:.25s;border-color:rgba(212,175,55,.25)}
+.royal-ring.r3{width:460px;height:460px;transition-delay:.4s;border-color:rgba(212,175,55,.12)}
+.royal-label{position:absolute;left:0;right:0;top:calc(50% + 130px);text-align:center;font-family:Georgia,serif;font-size:14px;letter-spacing:8px;text-transform:uppercase;background:linear-gradient(100deg,#8a6d1a,#f8e9ab 30%,#d4af37 55%,#f8e9ab 80%,#8a6d1a);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transition:opacity .8s .5s;animation:shine 2.4s linear infinite;}
+.royal.show.animate .royal-label{opacity:1}
+.royal.open .royal-bg,.royal.open .royal-rays,.royal.open .royal-shield,.royal.open .royal-ring,.royal.open .royal-label{opacity:0;transition:opacity .55s ease}
+.royal.open .royal-shield{transform:translate(-50%,-50%) scale(1.5) rotate(0deg)}
+.strength{margin:7px 0 0 4px;font-size:11px;color:var(--muted)}.strength-track{height:4px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-bottom:5px}.strength-track span{display:block;height:100%;width:0;background:var(--danger);transition:width .18s,background .18s}.strength[data-level="medium"] .strength-track span{background:#eab308}.strength[data-level="strong"] .strength-track span{background:var(--ok)}.legal-body{max-height:min(60vh,520px);overflow:auto;font-size:13px;line-height:1.65;color:var(--text);padding:2px 0 14px}.legal-body h4{margin:16px 0 5px;color:var(--accent);font-size:13px}.legal-body p,.legal-body ul{margin:5px 0 10px}.ed-header{min-height:54px;padding:10px 14px}.ed-title{font-size:16px}.ed-body{padding-top:10px;padding-bottom:calc(110px + env(safe-area-inset-bottom));overflow:auto}.ed-footer{bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));}.form-card{margin-bottom:10px;padding:14px}.form-card-title{margin-bottom:10px}.field{margin-bottom:10px}@media(max-height:650px){.ed-body{padding-bottom:calc(95px + env(safe-area-inset-bottom))}.ed-footer .btn{min-height:44px}}
+</style>
+</head>
+<body data-theme="royal">
+
+<div class="screen" id="screen-setup">
+  <div class="auth-wrap">
+    <div class="crest"><div class="halo"></div><div class="crest-svg" id="crest1"></div></div>
+    <h1 class="brand">MyPassword</h1>
+    <div class="sub">Royal Vault</div>
+    <div class="card-panel">
+      <div id="setupStep1">
+        <label class="flabel">Create PIN</label>
+        <input id="pin1" class="pin-inp" type="password" inputmode="numeric" maxlength="8" placeholder="8 digits" autocomplete="off">
+        <div class="hint" id="err1">8 digits</div>
+        <p class="mtext warn" style="font-size:12px;line-height:1.5;margin:10px 0">Important: If you forget your Master PIN, your vault cannot be recovered. Keep a secure backup and choose a PIN you can remember.</p>
+        <button class="btn gold full" id="btnNext">Next</button>
+      </div>
+      <div id="setupStep2" class="hidden">
+        <label class="flabel">Confirm PIN</label>
+        <input id="pin2" class="pin-inp" type="password" inputmode="numeric" maxlength="8" placeholder="8 digits" autocomplete="off">
+        <div class="hint" id="err2"></div>
+        <div class="row">
+          <button class="btn ghost" id="btnBack">Back</button>
+          <button class="btn gold" id="btnCreate">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-unlock">
+  <div class="auth-wrap">
+    <div class="crest"><div class="halo"></div><div class="crest-svg" id="crest2"></div></div>
+    <h1 class="brand">MyPassword</h1>
+    <div class="sub">Enter PIN to unlock</div>
+    <div class="card-panel">
+      <input id="pinUnlock" class="pin-inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••••••" autocomplete="off">
+      <div class="hint" id="errU"></div>
+      <button class="btn gold full" id="btnUnlock">Unlock</button>
+      <button class="linkbtn" id="btnForgot">Forgot PIN?</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-app">
+  <header class="topbar">
+    <div class="logo-mini" id="logoMini"></div>
+    <h2 id="topTitle">MyPassword</h2>
+    <button class="icon-btn" id="btnLock" title="Lock">🔒</button>
+  </header>
+  <main id="mainView"></main>
+  <button id="fab">+</button>
+  <nav class="tabbar">
+    <button data-tab="vault" class="active"><span class="ti">🔐</span>Vault</button>
+    <button data-tab="archive"><span class="ti">📦</span>Archive</button>
+    <button data-tab="trash"><span class="ti">🗑️</span>Trash</button>
+    <button data-tab="settings"><span class="ti">⚙️</span>Settings</button>
+  </nav>
+</div>
+
+<div class="editor-screen" id="editorScreen"></div>
+
+<div class="royal" id="royal">
+  <div class="royal-bg"></div>
+  <div class="royal-rays"></div>
+  <div class="royal-ring r1"></div>
+  <div class="royal-ring r2"></div>
+  <div class="royal-ring r3"></div>
+  <div class="royal-shield" id="royalShield"></div>
+  <div class="royal-label">Vault Unlocked</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc = (s)=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const b64 = (buf)=>{const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);};
+const unb64 = (str)=>{const bin=atob(str);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;};
+
+let __svgSeq = 0;
+function logoMedallion(){
+  const u = "L" + (++__svgSeq) + "_" + Date.now().toString(36);
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+      <linearGradient id="${u}_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff8d6"/>
+        <stop offset="25%" stop-color="#f0d570"/>
+        <stop offset="55%" stop-color="#d4af37"/>
+        <stop offset="100%" stop-color="#8a6d1a"/>
+      </linearGradient>
+      <linearGradient id="${u}_gold2" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fdf0b6"/>
+        <stop offset="45%" stop-color="#e8c960"/>
+        <stop offset="100%" stop-color="#a8841f"/>
+      </linearGradient>
+      <radialGradient id="${u}_inner" cx="50%" cy="35%" r="78%">
+        <stop offset="0%" stop-color="#2a2418"/>
+        <stop offset="55%" stop-color="#0e0c08"/>
+        <stop offset="100%" stop-color="#050509"/>
+      </radialGradient>
+      <radialGradient id="${u}_shine" cx="36%" cy="24%" r="55%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="${u}_glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="0.9" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31" fill="url(#${u}_inner)" stroke="url(#${u}_gold)" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="35,11 65,11 89,35 89,65 65,89 35,89 11,65 11,35" fill="none" stroke="url(#${u}_gold2)" stroke-width="0.5" opacity="0.55"/>
+    <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31" fill="url(#${u}_shine)"/>
+    <g filter="url(#${u}_glow)"><path d="M 31 72 L 31 30 L 50 54 L 69 30 L 69 72" stroke="url(#${u}_gold2)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g fill="url(#${u}_gold)">
+      <path d="M 50 5.2 L 52 7.2 L 50 9.2 L 48 7.2 Z"/>
+      <path d="M 50 90.8 L 52 92.8 L 50 94.8 L 48 92.8 Z"/>
+      <path d="M 5.2 50 L 7.2 52 L 9.2 50 L 7.2 48 Z"/>
+      <path d="M 90.8 50 L 92.8 52 L 94.8 50 L 92.8 48 Z"/>
+    </g>
+    <path d="M 42 81 Q 50 78 58 81" stroke="url(#${u}_gold2)" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.9"/>
+  </svg>`;
+}
+function keySVG(){
+  const u = "K" + (++__svgSeq) + "_" + Date.now().toString(36);
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+      <linearGradient id="${u}_g" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff8d6"/>
+        <stop offset="45%" stop-color="#e8c960"/>
+        <stop offset="100%" stop-color="#8a6d1a"/>
+      </linearGradient>
+      <radialGradient id="${u}_glow" cx="50%" cy="30%" r="55%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="50" cy="26" r="19" fill="none" stroke="url(#${u}_g)" stroke-width="3.4"/>
+    <circle cx="50" cy="26" r="12" fill="none" stroke="url(#${u}_g)" stroke-width="1.2" opacity="0.7"/>
+    <circle cx="50" cy="26" r="5.5" fill="url(#${u}_g)"/>
+    <circle cx="46" cy="22" r="1.6" fill="url(#${u}_glow)"/>
+    <path d="M 32 22 Q 25 15 32 9" stroke="url(#${u}_g)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M 68 22 Q 75 15 68 9" stroke="url(#${u}_g)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="9" r="1.6" fill="url(#${u}_g)"/>
+    <circle cx="68" cy="9" r="1.6" fill="url(#${u}_g)"/>
+    <rect x="46" y="44" width="8" height="50" rx="1.5" fill="url(#${u}_g)"/>
+    <rect x="54" y="64" width="10" height="5" rx="1.2" fill="url(#${u}_g)"/>
+    <rect x="54" y="74" width="14" height="5" rx="1.2" fill="url(#${u}_g)"/>
+    <rect x="54" y="84" width="9" height="5" rx="1.2" fill="url(#${u}_g)"/>
+  </svg>`;
+}
+
+const DB_NAME="mypassword_db", DB_STORE="kv", META_KEY="meta", VAULT_KEY="vault", VAULT_BACKUP_KEY="vault_backup";
+const VERIFIER_MASTER="MYPASSWORD_MASTER_OK";
+const PBKDF2_ITER=600000;
+const ARGON2_TIME=3, ARGON2_MEM=32768, ARGON2_PARALLEL=1;
+
+const CATEGORIES=["Social","Email","Banking","Finance","Work","Shopping","Gaming","Entertainment","Education","Government","Health","Other"];
+const TYPES=[
+  {id:"password",label:"Passwords",icon:"🔐",title:"Password"},
+  {id:"note",label:"Notes",icon:"📝",title:"Secure Note"},
+  {id:"card",label:"Cards",icon:"💳",title:"Card"},
+  {id:"identity",label:"IDs",icon:"🪪",title:"Identity"}
+];
+
+const SUGGESTIONS = [
+  {name:"Facebook",cat:"Social",web:"https://facebook.com",color:"#1877f2"},
+  {name:"WhatsApp",cat:"Social",web:"https://whatsapp.com",color:"#25d366"},
+  {name:"Instagram",cat:"Social",web:"https://instagram.com",color:"#e1306c"},
+  {name:"LinkedIn",cat:"Social",web:"https://linkedin.com",color:"#0a66c2"},
+  {name:"TikTok",cat:"Social",web:"https://tiktok.com",color:"#25f4ee"},
+  {name:"X / Twitter",cat:"Social",web:"https://x.com",color:"#8899a6"},
+  {name:"Snapchat",cat:"Social",web:"https://snapchat.com",color:"#fffc00"},
+  {name:"Telegram",cat:"Social",web:"https://telegram.org",color:"#229ed9"},
+  {name:"Pinterest",cat:"Social",web:"https://pinterest.com",color:"#e60023"},
+  {name:"Reddit",cat:"Social",web:"https://reddit.com",color:"#ff4500"},
+  {name:"Binance",cat:"Finance",web:"https://binance.com",color:"#f0b90b"},
+  {name:"MetaMask",cat:"Finance",web:"https://metamask.io",color:"#f6851b"},
+  {name:"Coinbase",cat:"Finance",web:"https://coinbase.com",color:"#0052ff"},
+  {name:"Trust Wallet",cat:"Finance",web:"https://trustwallet.com",color:"#3375bb"},
+  {name:"Phantom",cat:"Finance",web:"https://phantom.app",color:"#ab9ff2"},
+  {name:"Kraken",cat:"Finance",web:"https://kraken.com",color:"#5741d9"},
+  {name:"Gmail",cat:"Email",web:"https://mail.google.com",color:"#ea4335"},
+  {name:"Outlook",cat:"Email",web:"https://outlook.com",color:"#0078d4"},
+  {name:"ProtonMail",cat:"Email",web:"https://proton.me",color:"#6d4aff"},
+  {name:"Yahoo Mail",cat:"Email",web:"https://mail.yahoo.com",color:"#6001d2"},
+  {name:"YouTube",cat:"Entertainment",web:"https://youtube.com",color:"#ff0000"},
+  {name:"Netflix",cat:"Entertainment",web:"https://netflix.com",color:"#e50914"},
+  {name:"Spotify",cat:"Entertainment",web:"https://spotify.com",color:"#1db954"},
+  {name:"Disney+",cat:"Entertainment",web:"https://disneyplus.com",color:"#113ccf"},
+  {name:"Prime Video",cat:"Entertainment",web:"https://primevideo.com",color:"#00a8e1"},
+  {name:"Discord",cat:"Gaming",web:"https://discord.com",color:"#5865f2"},
+  {name:"Steam",cat:"Gaming",web:"https://steampowered.com",color:"#66c0f4"},
+  {name:"Epic Games",cat:"Gaming",web:"https://epicgames.com",color:"#313131"},
+  {name:"Roblox",cat:"Gaming",web:"https://roblox.com",color:"#e2231a"},
+  {name:"PayPal",cat:"Banking",web:"https://paypal.com",color:"#003087"},
+  {name:"Wise",cat:"Banking",web:"https://wise.com",color:"#9fe870"},
+  {name:"Revolut",cat:"Banking",web:"https://revolut.com",color:"#0666eb"},
+  {name:"Amazon",cat:"Shopping",web:"https://amazon.com",color:"#ff9900"},
+  {name:"eBay",cat:"Shopping",web:"https://ebay.com",color:"#e53238"},
+  {name:"Alibaba",cat:"Shopping",web:"https://alibaba.com",color:"#ff6a00"},
+  {name:"Google",cat:"Work",web:"https://google.com",color:"#4285f4"},
+  {name:"Microsoft",cat:"Work",web:"https://microsoft.com",color:"#00a4ef"},
+  {name:"Apple ID",cat:"Work",web:"https://apple.com",color:"#a2aaad"},
+  {name:"GitHub",cat:"Work",web:"https://github.com",color:"#f5f5f5"},
+  {name:"GitLab",cat:"Work",web:"https://gitlab.com",color:"#fc6d26"},
+  {name:"Notion",cat:"Work",web:"https://notion.so",color:"#ffffff"},
+  {name:"Slack",cat:"Work",web:"https://slack.com",color:"#4a154b"},
+  {name:"Zoom",cat:"Work",web:"https://zoom.us",color:"#2d8cff"},
+  {name:"Dropbox",cat:"Work",web:"https://dropbox.com",color:"#0061ff"},
+  {name:"Gov ID",cat:"Government",web:"",color:"#4b5563"},
+  {name:"Health Portal",cat:"Health",web:"",color:"#10b981"},
+];
+
+const THEMES=[
+  {id:"royal",name:"Royal"},{id:"sapphire",name:"Sapphire"},
+  {id:"emerald",name:"Emerald"},{id:"crimson",name:"Crimson"},
+  {id:"platinum",name:"Platinum"},{id:"midnight",name:"Midnight"},
+  {id:"sunset",name:"Sunset"},{id:"ocean",name:"Ocean"},
+  {id:"rose",name:"Rose Gold"},{id:"neon",name:"Neon"},
+  {id:"obsidian",name:"Obsidian"},{id:"amethyst",name:"Amethyst"},
+  {id:"coral",name:"Coral"},{id:"copper",name:"Copper"},
+  {id:"mint",name:"Mint"},{id:"lavender",name:"Lavender"},
+  {id:"ivory",name:"Ivory"},{id:"navy",name:"Navy"},
+  {id:"champagne",name:"Champagne"},{id:"forest",name:"Forest"},
+  {id:"bordeaux",name:"Bordeaux"},{id:"jade-empire",name:"Imperial Jade"},
+  {id:"abyss",name:"Abyssal Teal"},{id:"bronze-luxe",name:"Bronze Luxe"},
+  {id:"opal",name:"Arctic Opal"}
+];
+const THEME_PREVIEW = {
+  royal:["#f8e9ab","#d4af37"],sapphire:["#c9e4ff","#5aa9ff"],
+  emerald:["#c4ffe6","#3ddc97"],crimson:["#ffd0da","#ff5c7a"],
+  platinum:["#e8ebf2","#5b6472"],midnight:["#ddd6fe","#a78bfa"],
+  sunset:["#ffd5b3","#ff8a4c"],ocean:["#a5f3fc","#22d3ee"],
+  rose:["#fbcfe8","#f472b6"],neon:["#67e8f9","#22d3ee"],
+  obsidian:["#e4e4e7","#a1a1aa"],amethyst:["#e9d5ff","#c084fc"],
+  coral:["#fed7aa","#fb923c"],copper:["#fde68a","#d97706"],
+  mint:["#d1fae5","#059669"],lavender:["#ddd6fe","#7c3aed"],
+  ivory:["#fde68a","#b45309"],navy:["#bfdbfe","#60a5fa"],
+  champagne:["#fef08a","#eab308"],forest:["#bbf7d0","#4ade80"],
+  bordeaux:["#f0c7ce","#6d263b"],"jade-empire":["#d9f0df","#467b5a"],
+  abyss:["#c4f0ed","#276b78"],"bronze-luxe":["#f0d4a8","#79502a"],
+  opal:["#e4f3f8","#607f96"]
+};
+const APP_VERSION="1.0.0";
+const RELEASE_LABEL="Personal Vault Prototype";
+const BUILD_YEAR=2026;
+function validatePin(pin){
+  if(!/^\d{8}$/.test(pin)) return "PIN must be exactly 8 digits";
+  if(/^(\d)\1{7}$/.test(pin)) return "Avoid repeated digits";
+  const common = new Set(["01234567","12345678","87654321","00000000","11111111","22222222","33333333","44444444","55555555","66666666","77777777","88888888","99999999","12121212","12341234","11223344","10101010","01010101","12344321","98765432","24682468","13571357"]);
+  if(common.has(pin)) return "This PIN is a common pattern. Choose a less predictable PIN.";
+  if(/^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321)/.test(pin)) return "Avoid sequential digits.";
+  if(/^([0-9]{2})\1{3}$/.test(pin)) return "Avoid repeating patterns.";
+  return "";
+}
+
+const state = {
+  unlocked:false, key:null,
+  data:{ items:[], archive:[], trash:[] },
+  meta:{ salt:"", kdf:"pbkdf2", masterVerifier:"",
+    theme:"royal", created:"" },
+  tab:"vault", typeFilter:"password", categoryFilter:"All", search:"",
+  failCount:0, lockUntil:0
+};
+
+let db = null;
+function idbOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains(DB_STORE))d.createObjectStore(DB_STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function idbGet(key){return new Promise((resolve,reject)=>{if(!db)return resolve(undefined);const tx=db.transaction(DB_STORE,"readonly");const req=tx.objectStore(DB_STORE).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function idbSet(key,val){return new Promise((resolve,reject)=>{if(!db)return reject(new Error("Database unavailable"));const tx=db.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(val,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+function idbDel(key){return new Promise((resolve,reject)=>{if(!db)return reject(new Error("Database unavailable"));const tx=db.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+function idbDeleteKeys(keys){return new Promise((resolve,reject)=>{if(!db)return reject(new Error("Database unavailable"));const tx=db.transaction(DB_STORE,"readwrite");const store=tx.objectStore(DB_STORE);keys.forEach(key=>store.delete(key));tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("Delete failed"));tx.onabort=()=>reject(new Error("Delete transaction aborted"));});}
+
+/* ============ Atomic save (meta + vault together) ============ */
+async function saveAllAtomic(meta, data, key){
+  const vaultBlob = await aesEncrypt(key, data);
+  return new Promise((resolve,reject)=>{
+    if (!db) { reject(new Error("Database not available")); return; }
+    try {
+      const tx = db.transaction(DB_STORE,"readwrite");
+      const store = tx.objectStore(DB_STORE);
+      store.put(JSON.parse(JSON.stringify(meta)), META_KEY);
+      store.put(vaultBlob, VAULT_KEY);
+      store.put(vaultBlob, VAULT_BACKUP_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("Save failed"));
+      tx.onabort = () => reject(new Error("Transaction aborted"));
+    } catch(e) { reject(e); }
+  });
+}
+
+const SUB = (window.crypto && window.crypto.subtle) ? window.crypto.subtle : null;
+
+async function kdfBytes(pin, saltB64, preferred){
+  const salt = unb64(saltB64);
+  if (preferred === "argon2id"){
+    if (!window.__argon2Ready || typeof argon2 === "undefined") throw new Error("Argon2 is unavailable. Check your internet connection and try again.");
+    const res = await argon2.hash({pass:pin,salt,time:ARGON2_TIME,mem:ARGON2_MEM,hashLen:32,parallelism:ARGON2_PARALLEL,type:argon2.ArgonType.Argon2id});
+    return { bytes:new Uint8Array(res.hash), kdf:"argon2id" };
+  }
+  if (!preferred && window.__argon2Ready && typeof argon2 !== "undefined"){
+    try{
+      const res = await argon2.hash({pass:pin,salt,time:ARGON2_TIME,mem:ARGON2_MEM,hashLen:32,parallelism:ARGON2_PARALLEL,type:argon2.ArgonType.Argon2id});
+      return { bytes:new Uint8Array(res.hash), kdf:"argon2id" };
+    }catch(e){}
+  }
+  const km = await SUB.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await SUB.deriveBits({name:"PBKDF2",salt,iterations:PBKDF2_ITER,hash:"SHA-256"}, km, 256);
+  return { bytes:new Uint8Array(bits), kdf:"pbkdf2" };
+}
+async function bytesToKey(bytes){ return SUB.importKey("raw", bytes, "AES-GCM", false, ["encrypt","decrypt"]); }
+async function aesEncrypt(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await SUB.encrypt({ name:"AES-GCM", iv }, key, enc.encode(JSON.stringify(obj)));
+  return b64(iv)+":"+b64(new Uint8Array(ct));
+}
+async function aesDecrypt(key, str){
+  const parts = String(str).split(":");
+  const iv = unb64(parts[0]), ct = unb64(parts[1]);
+  const pt = await SUB.decrypt({ name:"AES-GCM", iv }, key, ct);
+  return JSON.parse(dec.decode(pt));
+}
+function newSalt(){ return b64(crypto.getRandomValues(new Uint8Array(16))); }
+
+function wipeState(){
+  try{
+    if(state.data&&typeof state.data==="object"){
+      [state.data.items,state.data.archive,state.data.trash].forEach(list=>{
+        if(Array.isArray(list))list.forEach(item=>{
+          if(item&&typeof item==="object")Object.keys(item).forEach(k=>{if(typeof item[k]==="string")item[k]="";});
+        });
+      });
+    }
+  }catch(e){}
+  state.data = { items:[], archive:[], trash:[] };
+  state.key = null;
+}
+
+async function copySecure(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Copied");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ if(document.execCommand("copy")) toast("Copied"); else toast("Copy failed"); }catch(_){ toast("Copy failed"); }
+    ta.remove();
+  }
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function openModal(html, opts={}){
+  const wrap = document.createElement("div");
+  wrap.className = "modal-wrap";
+  wrap.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(()=>wrap.classList.add("show"));
+  wrap.addEventListener("click", e=>{ if (e.target === wrap && opts.dismissible !== false) closeModal(wrap); });
+  return wrap;
+}
+function closeModal(w){ if(!w||!w.parentNode)return; w.classList.remove("show"); setTimeout(()=>w.remove(),240); }
+document.addEventListener("click", e=>{ const c = e.target.closest("[data-close]"); if (c){ const w = c.closest(".modal-wrap"); if (w) closeModal(w); } });
+
+function applyTheme(id){
+  if (!THEMES.some(t=>t.id===id)) id="royal";
+  document.body.dataset.theme = id;
+  state.meta.theme = id;
+  persistMeta();
+}
+function persistMeta(){ try{ return idbSet(META_KEY, JSON.parse(JSON.stringify(state.meta))).catch(e=>{ console.error("Settings save failed",e); toast("Settings save failed"); }); }catch(e){ console.error(e); toast("Settings save failed"); return Promise.resolve(); } }
+
+function showSetup(){
+  state.unlocked=false; wipeState();
+  $("#screen-app").classList.remove("active");
+  $("#screen-unlock").classList.remove("active");
+  $("#screen-setup").classList.add("active");
+  $("#pin1").value=""; $("#pin2").value="";
+  $("#err1").textContent="8 digits"; $("#err1").classList.remove("err");
+  $("#err2").textContent="";
+  $("#setupStep1").classList.remove("hidden");
+  $("#setupStep2").classList.add("hidden");
+  setTimeout(()=>$("#pin1").focus(), 300);
+}
+function showUnlock(){
+  state.unlocked=false; wipeState();
+  $("#screen-app").classList.remove("active");
+  $("#screen-setup").classList.remove("active");
+  $("#screen-unlock").classList.add("active");
+  $("#pinUnlock").value="";
+  $("#errU").textContent=""; $("#errU").classList.remove("err");
+  setTimeout(()=>$("#pinUnlock").focus(), 300);
+}
+function showApp(){
+  $("#screen-setup").classList.remove("active");
+  $("#screen-unlock").classList.remove("active");
+  $("#screen-app").classList.add("active");
+  state.tab="vault"; state.typeFilter="password";
+  state.categoryFilter="All"; state.search="";
+  $$(".tabbar button").forEach(b=>b.classList.toggle("active", b.dataset.tab==="vault"));
+  render();
+}
+function lockApp(silent){ wipeState(); showUnlock(); if(!silent) toast("Locked"); }
+
+// Lock the vault on backgrounding and after five minutes without interaction.
+const AUTO_LOCK_MS=5*60*1000;
+let autoLockTimer=null;
+function scheduleAutoLock(){
+  clearTimeout(autoLockTimer);
+  if(!state.unlocked)return;
+  autoLockTimer=setTimeout(()=>{if(state.unlocked)lockApp(true);},AUTO_LOCK_MS);
+}
+function lockOnBackground(){
+  clearTimeout(autoLockTimer);
+  if(state.unlocked)lockApp(true);
+}
+["pointerdown","keydown","touchstart"].forEach(type=>document.addEventListener(type,()=>scheduleAutoLock(),{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lockOnBackground();else scheduleAutoLock();});
+window.addEventListener("pagehide",()=>{clearTimeout(autoLockTimer);if(state.unlocked)wipeState();});
+
+function royalAnimation(done){
+  const r = $("#royal");
+  $("#royalShield").innerHTML = keySVG();
+  r.classList.remove("open","animate");
+  r.classList.add("show");
+  void r.offsetWidth;
+  requestAnimationFrame(()=>r.classList.add("animate"));
+  setTimeout(()=>{ if (done) done(); }, 900);
+  setTimeout(()=>{ r.classList.add("open"); }, 1400);
+  setTimeout(()=>{ r.classList.remove("show","open","animate"); }, 2200);
+}
+
+let pendingPin = "";
+$("#btnNext").addEventListener("click", ()=>{
+  const p = $("#pin1").value.trim();
+  const pinError=validatePin(p); if(pinError){ $("#err1").textContent=pinError; $("#err1").classList.add("err"); return; }
+  pendingPin = p;
+  $("#setupStep1").classList.add("hidden");
+  $("#setupStep2").classList.remove("hidden");
+  $("#err2").textContent="";
+  setTimeout(()=>$("#pin2").focus(), 120);
+});
+$("#btnBack").addEventListener("click", ()=>{
+  $("#setupStep2").classList.add("hidden");
+  $("#setupStep1").classList.remove("hidden");
+  setTimeout(()=>$("#pin1").focus(), 120);
+});
+$("#pin1").addEventListener("keydown", e=>{ if (e.key==="Enter") $("#btnNext").click(); });
+$("#pin2").addEventListener("keydown", e=>{ if (e.key==="Enter") $("#btnCreate").click(); });
+
+$("#btnCreate").addEventListener("click", ()=>{
+  const p2 = $("#pin2").value.trim();
+  if (p2 !== pendingPin){ $("#err2").textContent="PINs do not match"; $("#err2").classList.add("err"); return; }
+  const pinError=validatePin(p2); if(pinError){ $("#err2").textContent=pinError; $("#err2").classList.add("err"); return; }
+  const w = openModal(`
+    <h3 class="mtitle">⚠ Important Warning</h3>
+    <p class="mtext">Your Master PIN cannot be reset or recovered. If you forget it, your saved vault data may be permanently inaccessible.</p>
+    <p class="mtext warn">Create and securely store an encrypted backup. Do not rely on this app as your only copy of important credentials.</p>
+    <div class="row">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn gold" id="wConfirm">I Understand</button>
+    </div>
+  `, { dismissible:false });
+  w.querySelector("#wConfirm").addEventListener("click", async ()=>{ closeModal(w); await createVault(p2); });
+});
+
+async function createVault(pin){
+  try{
+    if (!SUB){ toast("Secure crypto unavailable"); return; }
+    const salt = newSalt();
+    const kdfRes = await kdfBytes(pin, salt);
+    const key = await bytesToKey(kdfRes.bytes);
+    const masterVerifier = await aesEncrypt(key, { ok: VERIFIER_MASTER });
+    state.meta.salt = salt; state.meta.kdf = kdfRes.kdf;
+    state.meta.masterVerifier = masterVerifier;
+    state.meta.created = new Date().toISOString();
+    state.key = key; state.data = { items:[], archive:[], trash:[] };
+    await saveAllAtomic(state.meta, state.data, key);
+    state.unlocked = true;
+    royalAnimation(()=>showApp());
+  }catch(e){ console.error(e); toast("Creation failed"); }
+}
+
+let unlocking = false;
+$("#btnUnlock").addEventListener("click", doUnlock);
+$("#pinUnlock").addEventListener("keydown", e=>{ if (e.key==="Enter") doUnlock(); });
+
+async function doUnlock(){
+  if (unlocking) return;
+  const now = Date.now();
+  if (now < state.lockUntil){ const s = Math.ceil((state.lockUntil - now)/1000); $("#errU").textContent = `Too many attempts. Wait ${s}s.`; $("#errU").classList.add("err"); return; }
+  const pin = $("#pinUnlock").value.trim();
+  if (!pin){ $("#errU").textContent="Enter your PIN"; $("#errU").classList.add("err"); return; }
+  unlocking = true;
+  $("#errU").textContent = "Verifying…"; $("#errU").classList.remove("err");
+  try{
+    const kdfRes = await kdfBytes(pin, state.meta.salt, state.meta.kdf);
+    const key = await bytesToKey(kdfRes.bytes);
+    let isMaster=false;
+    try{ const v = await aesDecrypt(key, state.meta.masterVerifier); if (v && v.ok === VERIFIER_MASTER) isMaster = true; }catch(e){}
+    if (!isMaster) throw new Error("bad");
+    state.failCount = 0; state.lockUntil = 0; try{ await idbDel("failedAttempts"); }catch(_){}
+    const raw = await idbGet(VAULT_KEY);
+    let data = { items:[], archive:[], trash:[] };
+    if (raw){
+      try{ data = await aesDecrypt(key, raw); }
+      catch(primaryError){
+        const backup = await idbGet(VAULT_BACKUP_KEY);
+        if (!backup) throw new Error("VAULT_CORRUPT");
+        try{
+          data = await aesDecrypt(key, backup);
+          try{ await idbSet(VAULT_KEY, backup); }catch(recoveryWriteError){ console.error("Recovered data could not be restored to primary storage", recoveryWriteError); }
+          toast("Recovered a previous saved version. Recent changes may be missing.");
+        }catch(backupError){ throw new Error("VAULT_CORRUPT"); }
+      }
+    }
+    state.key = key;
+    state.data = {
+      items:   Array.isArray(data.items)   ? data.items   : [],
+      archive: Array.isArray(data.archive) ? data.archive : [],
+      trash:   Array.isArray(data.trash)   ? data.trash   : []
+    };
+    state.unlocked = true;
+    $("#errU").textContent = "";
+    royalAnimation(()=>showApp());
+  }catch(e){
+    const argonUnavailable = e && typeof e.message === "string" && e.message.includes("Argon2 is unavailable");
+    if (argonUnavailable){
+      $("#errU").textContent = "Argon2 is unavailable. Check your internet connection and try again.";
+      $("#errU").classList.add("err");
+    } else if (e && e.message === "VAULT_CORRUPT"){
+      $("#errU").textContent = "Vault data could not be opened. Restore from your encrypted backup.";
+      $("#errU").classList.add("err");
+    } else {
+      state.failCount++; try{ await idbSet("failedAttempts", state.failCount); }catch(_){ }
+      const backoff = Math.min(30000, Math.pow(2, Math.min(state.failCount,6)) * 400);
+      state.lockUntil = Date.now() + backoff;
+      $("#errU").textContent = "Incorrect PIN";
+      $("#errU").classList.add("err");
+      $("#pinUnlock").value = "";
+      const inp = $("#pinUnlock");
+      inp.animate([{transform:"translateX(0)"},{transform:"translateX(-9px)"},{transform:"translateX(9px)"},{transform:"translateX(0)"}],{duration:320});
+    }
+  }finally{ unlocking = false; }
+}
+
+async function resetVault(){
+  const theme = state.meta.theme || "royal";
+  try{ await idbDeleteKeys([META_KEY,VAULT_KEY,VAULT_BACKUP_KEY,"failedAttempts"]); }catch(e){ toast("Reset failed — storage could not be cleared"); return; }
+  state.meta = { salt:"", kdf:"pbkdf2", masterVerifier:"", theme, created:"" };
+  state.data = { items:[], archive:[], trash:[] };
+  state.key = null; state.failCount = 0; state.lockUntil = 0;
+  applyTheme(theme);
+  setTimeout(()=>showSetup(), 250);
+}
+
+$("#btnForgot").addEventListener("click", ()=>{
+  const w = openModal(`
+    <h3 class="mtitle">Reset Everything?</h3>
+    <p class="mtext">A forgotten PIN cannot be recovered. All saved data, archive and trash will be permanently erased and the app will restart from PIN setup.</p>
+    <p class="mtext warn">This action cannot be undone.</p>
+    <div class="row">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn danger" id="rsGo">Reset All</button>
+    </div>
+  `, { dismissible:false });
+  w.querySelector("#rsGo").addEventListener("click", async ()=>{ closeModal(w); await resetVault(); });
+});
+$("#btnLock").addEventListener("click", ()=>lockApp(false));
+
+let saveQueue = Promise.resolve();
+async function saveVault(){
+  if (!state.key) throw new Error("Vault is locked");
+  const key = state.key;
+  const snapshot = JSON.parse(JSON.stringify(state.data));
+  const run = async()=>{
+    const blob = await aesEncrypt(key, snapshot);
+    if (!db) throw new Error("Database unavailable");
+    await new Promise((resolve,reject)=>{
+      let tx;
+      try{ tx=db.transaction(DB_STORE,"readwrite"); }catch(e){ reject(e); return; }
+      const store=tx.objectStore(DB_STORE);
+      const get=store.get(VAULT_KEY);
+      get.onsuccess=()=>{
+        if (get.result) store.put(get.result,VAULT_BACKUP_KEY);
+        store.put(blob,VAULT_KEY);
+      };
+      get.onerror=()=>{ try{tx.abort();}catch(_){} reject(get.error||new Error("Could not read previous vault")); };
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||new Error("Save failed"));
+      tx.onabort=()=>reject(tx.error||new Error("Save transaction aborted"));
+    });
+  };
+  const next = saveQueue.then(run, run);
+  saveQueue = next.catch(()=>{});
+  try{ await next; }catch(e){ console.error("Save failed", e); throw e; }
+}
+
+const TITLES = { vault:"MyPassword", archive:"Archive", trash:"Trash", settings:"Settings" };
+function render(){
+  $("#topTitle").textContent = TITLES[state.tab] || "MyPassword";
+  $("#fab").style.display = (state.tab==="vault") ? "grid" : "none";
+  const main = $("#mainView");
+  if (state.tab==="vault") main.innerHTML = viewVault();
+  else if (state.tab==="archive") main.innerHTML = viewArchive();
+  else if (state.tab==="trash") main.innerHTML = viewTrash();
+  else main.innerHTML = viewSettings();
+  bindView();
+  if(state.tab==="settings") updateStorageStatus();
+  main.scrollTop = 0;
+}
+function filteredItems(){
+  const q = state.search.trim().toLowerCase();
+  return state.data.items.filter(it=>{
+    if (state.typeFilter && it.type !== state.typeFilter) return false;
+    if (state.typeFilter === "password" && state.categoryFilter !== "All" && it.category !== state.categoryFilter) return false;
+    if (!q) return true;
+    const hay = [it.title,it.username,it.website,it.category,it.notes,it.cardNumber,it.cardHolder,it.fullName,it.idNumber].filter(Boolean).join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+}
+function itemSub(it){
+  if (it.type==="password") return it.username || it.website || it.category || "Password";
+  if (it.type==="note") return (it.notes||"").slice(0,60) || "Secure note";
+  if (it.type==="card"){ const last4 = String(it.cardNumber||"").replace(/\D/g,"").slice(-4); return last4 ? "•••• "+last4 : (it.bank || "Card"); }
+  if (it.type==="identity") return it.fullName || it.idNumber || "Identity";
+  return "";
+}
+function itemInitial(it){ const base = it.title || it.fullName || it.cardHolder || "?"; return (String(base).trim()[0] || "?").toUpperCase(); }
+function cardHTML(it){
+  return `<div class="card" data-act="open" data-id="${it.id}"><div class="avatar">${esc(itemInitial(it))}</div><div class="cmain"><div class="ctitle">${esc(it.title||"Untitled")} ${it.favorite?'<span class="star">★</span>':""}</div><div class="csub">${esc(itemSub(it))}</div></div><div class="chev">›</div></div>`;
+}
+function vaultList(){
+  const list = filteredItems().sort((a,b)=>String(a.title||"").localeCompare(String(b.title||""),undefined,{sensitivity:"base"}));
+  if (!list.length){ const label = TYPES.find(t=>t.id===state.typeFilter)?.title || "item"; return `<div class="empty">Nothing here yet.<br><span>Tap + to add a new ${label}.</span></div>`; }
+  const groups = {};
+  list.forEach(it=>{ const ch = (String(it.title||"#").trim()[0]||"#").toUpperCase(); const key = /[A-Z]/.test(ch) ? ch : "#"; (groups[key] = groups[key] || []).push(it); });
+  return Object.keys(groups).sort().map(k=>`<div class="group"><div class="group-head">${k}</div>${groups[k].map(cardHTML).join("")}</div>`).join("");
+}
+function viewVault(){
+  const showCats = state.typeFilter === "password";
+  return `
+    <div class="searchbar"><span class="s-ico">⌕</span><input id="searchInput" type="text" placeholder="Search vault" value="${esc(state.search)}" autocomplete="off"></div>
+    <div class="segment" id="typeSegment">${TYPES.map(t=>`<button data-act="type" data-type="${t.id}" class="${state.typeFilter===t.id?"active":""}">${t.icon} ${t.label}</button>`).join("")}</div>
+    ${showCats ? `<div class="chips" id="chips">${["All",...CATEGORIES].map(c=>`<button class="chip ${state.categoryFilter===c?"active":""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    <div class="list" id="listArea">${vaultList()}</div>`;
+}
+function viewArchive(){
+  const list = state.data.archive.slice().sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
+  if (!list.length) return `<div class="empty">Archive is empty.<br><span>Archived items appear here.</span></div>`;
+  return list.map(it=>`<div class="card" style="animation:none"><div class="avatar">${esc(itemInitial(it))}</div><div class="cmain"><div class="ctitle">${esc(it.title||"Untitled")}</div><div class="csub">${esc(itemSub(it))}</div></div><button class="mini" data-act="unarchive" data-id="${it.id}">Restore</button><button class="mini" data-act="delFromArchive" data-id="${it.id}">Delete</button></div>`).join("");
+}
+function viewTrash(){
+  const list = state.data.trash.slice().sort((a,b)=>String(b.deletedAt||"").localeCompare(String(a.deletedAt||"")));
+  if (!list.length) return `<div class="empty">Trash is empty.<br><span>Deleted items appear here.</span></div>`;
+  return `<div class="sitem danger" data-act="emptyTrash" style="justify-content:center;font-weight:700;cursor:pointer">Empty Trash</div>${list.map(it=>`<div class="card" style="animation:none"><div class="avatar">${esc(itemInitial(it))}</div><div class="cmain"><div class="ctitle">${esc(it.title||"Untitled")}</div><div class="csub">${esc(itemSub(it))}</div></div><button class="mini" data-act="restore" data-id="${it.id}">Restore</button><button class="mini" data-act="purge" data-id="${it.id}">Remove</button></div>`).join("")}`;
+}
+
+function viewSettings(){
+  const y = Math.max(BUILD_YEAR, new Date().getFullYear());
+  return `
+    <div class="section">
+      <div class="section-title">Colour & Theme</div>
+      <div class="sitem" style="padding:14px 12px;cursor:default;display:block;">
+        <div class="storage-note" style="padding:0 2px 8px">Choose a signature palette. Your selection is saved automatically.</div>
+        <div class="themes">
+          ${THEMES.map(t=>{
+            const p=THEME_PREVIEW[t.id]||["#ccc","#888"];
+            return `<div class="themewrap">
+              <button type="button" class="tdot ${state.meta.theme===t.id?"sel":""}" data-act="theme" data-theme="${t.id}" aria-label="${esc(t.name)} theme" aria-pressed="${state.meta.theme===t.id}" style="background:linear-gradient(135deg,${p[0]},${p[1]})"></button>
+              <div class="tname">${t.name}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Security</div>
+      <div class="sitem" data-act="changePin"><span class="st">Change PIN</span><span class="sv">›</span></div>
+      <div class="sitem" style="cursor:default;display:block"><div class="storage-note">Auto-lock is enabled: the vault locks when the app is backgrounded or after 5 minutes of inactivity.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Backup</div>
+      <div class="sitem" data-act="export"><span class="st">Export Encrypted Backup</span><span class="sv">›</span></div>
+      <div class="sitem" data-act="import"><span class="st">Import Backup</span><span class="sv">›</span></div>
+      <div class="sitem" style="cursor:default;display:block"><div class="storage-status" id="storageStatus">Checking device storage…</div><div class="storage-note" id="storageDetail">Vault data is stored locally in encrypted IndexedDB. Browser/device storage cannot be guaranteed against clearing, uninstall, or hardware failure.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Danger Zone</div>
+      <div class="sitem danger" data-act="wipe"><span class="st">Erase All Data</span><span class="sv">›</span></div>
+    </div>
+
+    <div class="section"><div class="section-title">Legal & Privacy</div><div class="sitem" data-act="privacy"><span class="st">Privacy Policy</span><span class="sv">›</span></div><div class="sitem" data-act="terms"><span class="st">Terms of Use</span><span class="sv">›</span></div><div class="sitem" data-act="securityInfo"><span class="st">Security & Limitations</span><span class="sv">›</span></div></div>
+    <div class="section">
+      <div class="section-title">About</div>
+      <div class="about">
+        <div class="gem">${logoMedallion()}</div>
+        <h3>MyPassword Vault</h3>
+        <p class="dev">Version ${APP_VERSION}</p><p class="dev">${RELEASE_LABEL}</p>
+        <p class="dev">Created by Md. Nur Islam Jissan</p>
+        <p>Founder &amp; Developer</p>
+        <p>${RELEASE_LABEL} · ${BUILD_YEAR}</p>
+        <div class="copyline">© ${y} Md. Nur Islam Jissan — All Rights Reserved</div>
+      </div>
+    </div>`;
+}
+
+function showLegal(kind){
+ const pages={
+ privacy:{title:"Privacy Policy",body:`<h4>1. Information Stored</h4><p>MyPassword Vault is designed to store information entered by the user, including credentials, notes, website details, card information, and identity details. This information is stored in the app's local IndexedDB database on the device/browser where the app is used.</p><h4>2. Data Collection and Transmission</h4><p>This version does not include an account service or a developer-operated password server. The app does not intentionally send vault entries to the developer. The Argon2 browser component is loaded from jsDelivr (a third-party CDN) when the app page loads. The CDN may receive connection information such as IP address and request metadata. Its own privacy practices apply. The app does not intentionally transmit vault entries to that CDN.</p><h4>3. Security</h4><p>Vault entries are encrypted with AES-GCM. The encryption key is derived from the Master PIN using Argon2id when the component is available during vault creation, or PBKDF2-SHA-256 when the app falls back during vault creation. Existing vaults require their recorded key-derivation method to unlock. Security also depends on the device, browser, operating system, PIN strength, and the integrity of loaded software. No software can guarantee absolute security.</p><h4>4. Backups and Exports</h4><p>The app offers encrypted backup export and import. Users are responsible for storing exported backups securely, remembering the backup PIN, and keeping backup files private. Keep backups in a secure location and delete unneeded copies securely.</p><h4>5. Deletion</h4><p>Users may erase vault data through the app's erase function. Exported backups and copies outside the app are not automatically deleted. Browser/device storage behavior may vary.</p><h4>6. Children and Legal Compliance</h4><p>Use the application only where legally permitted. The developer does not knowingly collect personal information through a registration or analytics service in this version.</p><h4>7. Changes</h4><p>This policy may be updated when the application changes. The policy included in the version you use may not describe later versions.</p>`},
+ terms:{title:"Terms of Use",body:`<h4>1. Use of the Application</h4><p>MyPassword Vault is provided as a personal password and sensitive-information storage tool. You are responsible for using it lawfully and protecting access to your device and vault.</p><h4>2. Master PIN and Recovery</h4><p>Your Master PIN is essential to access your vault. If you forget it, the developer cannot recover your PIN or decrypt your vault for you. Loss of access may be permanent.</p><h4>3. Backups</h4><p>You are responsible for creating and securely storing backups. Do not rely on this application as the only copy of critical credentials or records.</p><h4>4. Security and Availability</h4><p>The application is provided without a guarantee that it will be uninterrupted, error-free, or immune to every security threat. Keep your device and software updated and avoid using compromised devices.</p><h4>5. Limitation of Liability</h4><p>To the extent permitted by applicable law, the developer is not liable for indirect, incidental, special, consequential, or loss-of-data damages arising from use or inability to use the application. Nothing in these terms excludes liability that cannot lawfully be excluded.</p><h4>6. No Warranty</h4><p>The application is provided on an “as is” and “as available” basis, to the extent permitted by law. No absolute security or data-recovery guarantee is made.</p><h4>7. Changes</h4><p>These terms may be revised as the application evolves. Continued use after changes means you should review the updated terms.</p>`},
+ security:{title:"Security & Limitations",body:`<h4>Protect Your Vault</h4><ul><li>Choose a unique, hard-to-guess Master PIN.</li><li>Keep your device's operating system and browser updated.</li><li>Do not use the app on a device you suspect is compromised.</li><li>Create and securely store encrypted backups.</li><li>Do not share your PIN or exported backup.</li></ul><h4>Known Limitations</h4><p>The eight-digit PIN has limited entropy. Encryption and key derivation reduce risk but cannot make a short PIN equivalent to a long, high-entropy password. A forgotten PIN may make the vault permanently inaccessible. Device compromise, malicious software, browser vulnerabilities, physical access, storage failure, or third-party component compromise may affect security. Local storage may be cleared by the browser or device. Exported backups are outside the app's control.</p><p>These statements describe intended behavior and known limitations, not a guarantee that every risk has been eliminated.</p>`}
+ };
+ const page=pages[kind]; if(!page)return;
+ openModal(`<h3 class="mtitle">${page.title}</h3><div class="legal-body">${page.body}</div><button class="btn ghost full" data-close>Close</button>`);
+}
+
+function bindView(){
+  const main = $("#mainView");
+  const si = $("#searchInput");
+  if (si) si.addEventListener("input", ()=>{ state.search = si.value; const la = $("#listArea"); if (la) la.innerHTML = vaultList(); });
+  main.onclick = e=>{
+    const el = e.target.closest("[data-act]"); if (!el) return;
+    const act = el.dataset.act;
+    if (act==="type"){ state.typeFilter = el.dataset.type; state.categoryFilter="All"; render(); }
+    else if (act==="cat"){ state.categoryFilter = el.dataset.cat; render(); }
+    else if (act==="open") openDetail(el.dataset.id);
+    else if (act==="unarchive") unarchiveItem(el.dataset.id);
+    else if (act==="delFromArchive") moveToTrash(el.dataset.id,"archive");
+    else if (act==="restore") restoreItem(el.dataset.id);
+    else if (act==="purge") purgeItem(el.dataset.id);
+    else if (act==="emptyTrash") emptyTrash();
+    else if (act==="theme"){ applyTheme(el.dataset.theme); render(); toast("Theme applied"); }
+    else if (act==="changePin") openChangePin();
+    else if (act==="export") exportBackup();
+    else if (act==="import") openImport();
+    else if (act==="wipe") openWipe();
+    else if (act==="privacy") showLegal("privacy");
+    else if (act==="terms") showLegal("terms");
+    else if (act==="securityInfo") showLegal("security");
+  };
+}
+$$(".tabbar button").forEach(btn=>{ btn.addEventListener("click", ()=>{ state.tab = btn.dataset.tab; $$(".tabbar button").forEach(b=>b.classList.toggle("active", b===btn)); render(); }); });
+$("#fab").addEventListener("click", ()=>openEditor(null, state.typeFilter));
+
+function findItem(id){ return state.data.items.find(x=>x.id===id) || state.data.archive.find(x=>x.id===id) || state.data.trash.find(x=>x.id===id); }
+
+function dfield(label, value, mono, copyable){
+  if (!value) return "";
+  return `<div class="dfield"><span class="dfield-label">${label}</span><div class="drow"><div class="dval ${mono?"mono":""}">${esc(value)}</div>${copyable?`<div class="dactions"><button class="mini" data-c="${esc(value)}">Copy</button></div>`:""}</div></div>`;
+}
+function openDetail(id){
+  const it = findItem(id); if (!it) return;
+  const inArchive = state.data.archive.some(x=>x.id===id);
+  const t = TYPES.find(x=>x.id===it.type) || TYPES[0];
+  let body = "";
+  if (it.type==="password"){
+    body += dfield("Username / Email", it.username, false, true);
+    body += `<div class="dfield"><span class="dfield-label">Password</span><div class="drow"><div class="dval mono" id="pwVal">••••••••••</div><div class="dactions"><button class="mini" id="pwToggle">Show</button><button class="mini" data-c="${esc(it.password||"")}">Copy</button></div></div></div>`;
+    body += dfield("Website", it.website, false, true);
+    body += dfield("Category", it.category, false, false);
+    body += dfield("Notes", it.notes, false, false);
+  } else if (it.type==="note"){ body += `<div class="dfield"><span class="dfield-label">Note</span><div class="notebox">${esc(it.notes||"")}</div></div>`; }
+  else if (it.type==="card"){ body += dfield("Card Number", it.cardNumber, true, true); body += dfield("Card Holder", it.cardHolder, false, true); body += dfield("Expiry", it.expiry, true, false); body += dfield("CVV", it.cvv, true, true); body += dfield("Bank", it.bank, false, false); body += dfield("Notes", it.notes, false, false); }
+  else if (it.type==="identity"){ body += dfield("Full Name", it.fullName, false, true); body += dfield("Date of Birth", it.dob, false, false); body += dfield("ID Number", it.idNumber, true, true); body += dfield("Passport", it.passport, true, true); body += dfield("Address", it.address, false, true); body += dfield("Notes", it.notes, false, false); }
+  const w = openModal(`
+    <div class="detail-head"><div class="avatar lg">${esc(itemInitial(it))}</div><div style="flex:1;min-width:0"><div class="dtitle">${esc(it.title||"Untitled")}</div><div class="dsub">${t.icon} ${t.title}</div></div></div>
+    ${body}
+    <div class="divider"></div>
+    <div class="row" style="margin-bottom:10px"><button class="btn ghost" id="dEdit">Edit</button><button class="btn ghost" id="dFav">${it.favorite?"★ Unfavorite":"☆ Favorite"}</button></div>
+    <div class="row"><button class="btn ghost" id="dArch">${inArchive?"Unarchive":"Archive"}</button><button class="btn danger" id="dDel">Delete</button></div>
+    <button class="btn ghost full" style="margin-top:10px" data-close>Close</button>
+  `);
+  const pwVal = w.querySelector("#pwVal");
+  if (pwVal){ let shown = false; w.querySelector("#pwToggle").addEventListener("click", ()=>{ shown = !shown; pwVal.textContent = shown ? (it.password||"") : "••••••••••"; w.querySelector("#pwToggle").textContent = shown ? "Hide" : "Show"; }); }
+  w.querySelectorAll("[data-c]").forEach(b=>{ b.addEventListener("click", ()=>copySecure(b.dataset.c)); });
+  w.querySelector("#dEdit").addEventListener("click", ()=>{ closeModal(w); openEditor(id); });
+  w.querySelector("#dFav").addEventListener("click", async ()=>{ const old=!!it.favorite; it.favorite = !old; try{ await saveVault(); }catch(e){ it.favorite=old; toast("Save failed — change reverted"); return; } closeModal(w); render(); toast(it.favorite ? "Added to favorites" : "Removed"); });
+  w.querySelector("#dArch").addEventListener("click", async ()=>{ closeModal(w); if (inArchive) await unarchiveItem(id); else await archiveItem(id); });
+  w.querySelector("#dDel").addEventListener("click", ()=>{ closeModal(w); confirmDelete(id); });
+}
+function confirmDelete(id){
+  const w = openModal(`<h3 class="mtitle">Delete Item?</h3><p class="mtext">The item will be moved to Trash. You can restore it later.</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn danger" id="cdYes">Delete</button></div>`);
+  w.querySelector("#cdYes").addEventListener("click", async ()=>{
+    closeModal(w);
+    const idx = state.data.items.findIndex(x=>x.id===id);
+    let item = null;
+    if (idx > -1) item = state.data.items.splice(idx,1)[0];
+    else { const ai = state.data.archive.findIndex(x=>x.id===id); if (ai > -1) item = state.data.archive.splice(ai,1)[0]; }
+    if (item){ const snapshot=JSON.parse(JSON.stringify(state.data)); item.deletedAt = new Date().toISOString(); state.data.trash.push(item); try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Moved to Trash"); }
+  });
+}
+async function archiveItem(id){ const snapshot=JSON.parse(JSON.stringify(state.data)); const idx = state.data.items.findIndex(x=>x.id===id); if (idx<0) return; const item = state.data.items.splice(idx,1)[0]; item.archivedAt = new Date().toISOString(); state.data.archive.push(item); try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Archived"); }
+async function unarchiveItem(id){ const snapshot=JSON.parse(JSON.stringify(state.data)); const idx = state.data.archive.findIndex(x=>x.id===id); if (idx<0) return; const item = state.data.archive.splice(idx,1)[0]; delete item.archivedAt; state.data.items.push(item); try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Restored to Vault"); }
+async function moveToTrash(id, from){ const snapshot=JSON.parse(JSON.stringify(state.data)); const arr = state.data[from]; if(!Array.isArray(arr)) return; const idx = arr.findIndex(x=>x.id===id); if (idx<0) return; const item = arr.splice(idx,1)[0]; item.deletedAt = new Date().toISOString(); state.data.trash.push(item); try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Moved to Trash"); }
+async function restoreItem(id){ const snapshot=JSON.parse(JSON.stringify(state.data)); const idx = state.data.trash.findIndex(x=>x.id===id); if (idx<0) return; const item = state.data.trash.splice(idx,1)[0]; delete item.deletedAt; state.data.items.push(item); try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Restored"); }
+async function purgeItem(id){ const w = openModal(`<h3 class="mtitle">Delete Permanently?</h3><p class="mtext warn">This item will be erased forever and cannot be recovered.</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn danger" id="pgYes">Delete Forever</button></div>`); w.querySelector("#pgYes").addEventListener("click", async ()=>{ closeModal(w); const snapshot=JSON.parse(JSON.stringify(state.data)); state.data.trash = state.data.trash.filter(x=>x.id!==id); try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Deleted permanently"); }); }
+async function emptyTrash(){ const w = openModal(`<h3 class="mtitle">Empty Trash?</h3><p class="mtext warn">All items in Trash will be permanently deleted.</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn danger" id="etYes">Empty Trash</button></div>`); w.querySelector("#etYes").addEventListener("click", async ()=>{ closeModal(w); const snapshot=JSON.parse(JSON.stringify(state.data)); state.data.trash = []; try{ await saveVault(); }catch(e){ state.data=snapshot; render(); toast("Save failed — change reverted"); return; } render(); toast("Trash emptied"); }); }
+
+function inpWrap(icon, inputHTML, isTextarea){ return `<div class="inp-wrap ${isTextarea?'ta':''}"><span class="inp-icon">${icon}</span>${inputHTML}</div>`; }
+function passwordStrength(value){
+  if(!value) return {score:0,label:"Enter a password",weak:true};
+  const common = new Set(["password","password1","123456","12345678","123456789","qwerty","qwerty123","admin","letmein","welcome","abc123","11111111","00000000","87654321","52525252","60606060","6060606060"]);
+  const lower=value.toLowerCase();
+  const repeated=/^(.)\1+$/.test(value);
+  const sequential=/^(?:0123456789|1234567890|9876543210|abcdefgh|qwerty|12345678|87654321)/i.test(value)||/^(..+)\1{2,}$/.test(value);
+  const weak=common.has(lower)||repeated||sequential||value.length<8;
+  let score=0;
+  if(value.length>=12) score++; if(value.length>=16) score++;
+  if(/[a-z]/.test(value)) score++; if(/[A-Z]/.test(value)) score++;
+  if(/\d/.test(value)) score++; if(/[^A-Za-z0-9]/.test(value)) score++;
+  if(weak) score=0;
+  return {score:Math.min(4,score),label:weak?"Weak":score<=1?"Fair":score<=2?"Good":score<=3?"Strong":"Very strong",weak};
+}
+function updatePasswordStrength(input){
+  const wrap=document.querySelector("#pwStrength"); if(!wrap)return;
+  const result=passwordStrength(input.value); const bar=document.querySelector("#pwStrengthBar"), text=document.querySelector("#pwStrengthText");
+  const widths=[0,25,50,75,100]; if(bar)bar.style.width=widths[result.score]+"%";
+  if(text)text.textContent=result.label;
+  wrap.dataset.level=result.weak?"weak":result.score>=3?"strong":"medium";
+}
+function openEditor(id, defaultType){
+  const isNew = !id;
+  const src = isNew ? { id: uid(), type: defaultType || "password", title:"", username:"", password:"", website:"", category:"Social", notes:"", cardNumber:"", cardHolder:"", expiry:"", cvv:"", bank:"", fullName:"", dob:"", idNumber:"", passport:"", address:"", favorite:false } : Object.assign({}, findItem(id));
+  if (!src) return;
+  const t = TYPES.find(x=>x.id===src.type) || TYPES[0];
+  const suggestionsFor = src.type === "password" ? SUGGESTIONS : (src.type === "card" ? SUGGESTIONS.filter(s=>s.cat==="Banking"||s.cat==="Finance") : src.type === "identity" ? SUGGESTIONS.filter(s=>s.cat==="Government") : []);
+
+  let fieldsHTML = "";
+  if (src.type === "password"){
+    fieldsHTML = `
+      ${suggestionsFor.length ? `<div class="form-card" style="padding-bottom:14px"><div class="form-card-title"><span class="fc-icon">✦</span>Quick Pick<span class="fc-icon">✦</span></div><div class="sugg-label">Popular Services <span>tap to auto-fill</span></div><div class="sugg-row" id="suggRow">${suggestionsFor.map(s=>`<button type="button" class="sugg" data-sugg data-name="${esc(s.name)}" data-cat="${esc(s.cat)}" data-web="${esc(s.web)}" style="--sc:${esc(s.color)}"><span class="dot"></span>${esc(s.name)}</button>`).join("")}</div></div>` : ""}
+      <div class="form-card">
+        <div class="form-card-title"><span class="fc-icon">◈</span>Account Details</div>
+        <div class="field"><label class="field-label">Title *</label>${inpWrap("✦", `<input id="fTitle" class="field-inp" value="${esc(src.title)}" placeholder="e.g. Facebook" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Username / Email</label>${inpWrap("◉", `<input id="fUser" class="field-inp" value="${esc(src.username)}" placeholder="username or email" autocomplete="off">`)}</div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title"><span class="fc-icon">⚿</span>Secret</div>
+        <div class="field"><label class="field-label">Password</label><div class="pw-field">${inpWrap("⚿", `<input id="fPass" class="field-inp" type="password" value="${esc(src.password)}" placeholder="Create a strong password" autocomplete="new-password">`)}<button type="button" class="icon-mini" id="fGen" title="Generate">✦</button><button type="button" class="icon-mini" id="fEye" title="Show / Hide">👁</button></div><div class="strength" id="pwStrength" aria-live="polite"><div class="strength-track"><span id="pwStrengthBar"></span></div><div id="pwStrengthText">Password strength</div></div></div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title"><span class="fc-icon">❖</span>More Info</div>
+        <div class="field"><label class="field-label">Website</label>${inpWrap("☍", `<input id="fWeb" class="field-inp" value="${esc(src.website)}" placeholder="https://" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Category</label><div class="cat-grid" id="catGrid">${CATEGORIES.map(c=>`<button type="button" class="cat-pill ${c===src.category?"active":""}" data-cat="${esc(c)}"><span>${esc(c)}</span></button>`).join("")}</div><input type="hidden" id="fCat" value="${esc(src.category)}"></div>
+        <div class="field"><label class="field-label">Notes</label>${inpWrap("✎", `<textarea id="fNotes" class="field-inp" rows="3" placeholder="optional">${esc(src.notes)}</textarea>`, true)}</div>
+      </div>`;
+  } else if (src.type === "note"){
+    fieldsHTML = `<div class="form-card"><div class="form-card-title"><span class="fc-icon">❖</span>Secure Note</div><div class="field"><label class="field-label">Title *</label>${inpWrap("✦", `<input id="fTitle" class="field-inp" value="${esc(src.title)}" placeholder="Note title" autocomplete="off">`)}</div><div class="field"><label class="field-label">Content</label>${inpWrap("✎", `<textarea id="fNotes" class="field-inp" rows="10" placeholder="Write your secure note…">${esc(src.notes)}</textarea>`, true)}</div></div>`;
+  } else if (src.type === "card"){
+    fieldsHTML = `
+      ${suggestionsFor.length ? `<div class="form-card" style="padding-bottom:14px"><div class="form-card-title"><span class="fc-icon">✦</span>Quick Fill<span class="fc-icon">✦</span></div><div class="sugg-row" id="suggRow">${suggestionsFor.map(s=>`<button type="button" class="sugg" data-sugg-card="${esc(s.name)}" style="--sc:${esc(s.color)}"><span class="dot"></span>${esc(s.name)}</button>`).join("")}</div></div>` : ""}
+      <div class="form-card"><div class="form-card-title"><span class="fc-icon">◈</span>Card Details</div>
+        <div class="field"><label class="field-label">Title *</label>${inpWrap("✦", `<input id="fTitle" class="field-inp" value="${esc(src.title)}" placeholder="e.g. Visa Platinum" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Card Number</label>${inpWrap("▤", `<input id="fCardNumber" class="field-inp" inputmode="numeric" value="${esc(src.cardNumber)}" placeholder="0000 0000 0000 0000" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Card Holder</label>${inpWrap("◉", `<input id="fCardHolder" class="field-inp" value="${esc(src.cardHolder)}" placeholder="Full name" autocomplete="off">`)}</div>
+      </div>
+      <div class="form-card"><div class="form-card-title"><span class="fc-icon">❖</span>Extra</div>
+        <div style="display:flex;gap:10px"><div class="field" style="flex:1"><label class="field-label">Expiry</label>${inpWrap("◷", `<input id="fExpiry" class="field-inp" value="${esc(src.expiry)}" placeholder="MM/YY" autocomplete="off">`)}</div><div class="field" style="flex:1"><label class="field-label">CVV</label>${inpWrap("⚿", `<input id="fCvv" class="field-inp" inputmode="numeric" value="${esc(src.cvv)}" placeholder="123" autocomplete="off">`)}</div></div>
+        <div class="field"><label class="field-label">Bank</label>${inpWrap("◆", `<input id="fBank" class="field-inp" value="${esc(src.bank)}" placeholder="Bank name" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Notes</label>${inpWrap("✎", `<textarea id="fNotes" class="field-inp" rows="2" placeholder="optional">${esc(src.notes)}</textarea>`, true)}</div>
+      </div>`;
+  } else if (src.type === "identity"){
+    fieldsHTML = `
+      <div class="form-card"><div class="form-card-title"><span class="fc-icon">◈</span>Personal</div>
+        <div class="field"><label class="field-label">Title *</label>${inpWrap("✦", `<input id="fTitle" class="field-inp" value="${esc(src.title)}" placeholder="e.g. National ID" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Full Name</label>${inpWrap("◉", `<input id="fFullName" class="field-inp" value="${esc(src.fullName)}" placeholder="Full name" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Date of Birth</label>${inpWrap("◷", `<input id="fDob" class="field-inp" value="${esc(src.dob)}" placeholder="YYYY-MM-DD" autocomplete="off">`)}</div>
+      </div>
+      <div class="form-card"><div class="form-card-title"><span class="fc-icon">❖</span>Documents</div>
+        <div class="field"><label class="field-label">ID Number</label>${inpWrap("▤", `<input id="fIdNumber" class="field-inp" value="${esc(src.idNumber)}" placeholder="ID / NID" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Passport</label>${inpWrap("▤", `<input id="fPassport" class="field-inp" value="${esc(src.passport)}" placeholder="Passport number" autocomplete="off">`)}</div>
+        <div class="field"><label class="field-label">Address</label>${inpWrap("⌂", `<textarea id="fAddress" class="field-inp" rows="2" placeholder="Address">${esc(src.address)}</textarea>`, true)}</div>
+        <div class="field"><label class="field-label">Notes</label>${inpWrap("✎", `<textarea id="fNotes" class="field-inp" rows="2" placeholder="optional">${esc(src.notes)}</textarea>`, true)}</div>
+      </div>`;
+  }
+
+  const ed = $("#editorScreen");
+  ed.innerHTML = `
+    <header class="ed-header"><button class="ed-back" id="edBack">←</button><div class="ed-title">${isNew ? "Add " + t.title : "Edit " + t.title}</div></header>
+    <div class="ed-body">${fieldsHTML}<div class="gold-divider"></div></div>
+    <div class="ed-footer"><button class="btn ghost" id="edCancel">Cancel</button><button class="btn gold" id="edSave">Save</button></div>
+  `;
+  ed.classList.add("show");
+
+  const fEye = ed.querySelector("#fEye"); const fPass = ed.querySelector("#fPass");
+  if (fPass){ updatePasswordStrength(fPass); fPass.addEventListener("input", ()=>updatePasswordStrength(fPass)); }
+  if (fEye && fPass) fEye.addEventListener("click", ()=>{ fPass.type = fPass.type === "text" ? "password" : "text"; fPass.focus(); });
+  const fGen = ed.querySelector("#fGen");
+  if (fGen && fPass) fGen.addEventListener("click", ()=>{ const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?"; const arr = crypto.getRandomValues(new Uint32Array(20)); let out = ""; for (let i=0;i<20;i++) out += chars[arr[i] % chars.length]; fPass.value = out; fPass.type = "text"; toast("Password generated"); });
+  const catGrid = ed.querySelector("#catGrid");
+  if (catGrid) catGrid.addEventListener("click", e=>{ const pill = e.target.closest(".cat-pill"); if (!pill) return; catGrid.querySelectorAll(".cat-pill").forEach(p=>p.classList.remove("active")); pill.classList.add("active"); const hidden = ed.querySelector("#fCat"); if (hidden) hidden.value = pill.dataset.cat; });
+  const suggRow = ed.querySelector("#suggRow");
+  if (suggRow) suggRow.addEventListener("click", e=>{
+    const btn = e.target.closest("[data-sugg]");
+    if (btn){ const name = btn.dataset.name; const cat = btn.dataset.cat; const web = btn.dataset.web; const ft = ed.querySelector("#fTitle"); const fw = ed.querySelector("#fWeb"); if (ft) ft.value = name; if (fw && !fw.value) fw.value = web; if (catGrid){ catGrid.querySelectorAll(".cat-pill").forEach(p=>{ p.classList.toggle("active", p.dataset.cat === cat); }); const hidden = ed.querySelector("#fCat"); if (hidden) hidden.value = cat; } toast(name + " selected"); }
+    const btn2 = e.target.closest("[data-sugg-card]");
+    if (btn2){ const fb = ed.querySelector("#fBank"); const ft = ed.querySelector("#fTitle"); if (fb) fb.value = btn2.dataset.suggCard; if (ft && !ft.value) ft.value = btn2.dataset.suggCard + " Card"; toast(btn2.dataset.suggCard + " selected"); }
+  });
+  const closeEditor = ()=>{ ed.classList.remove("show"); ed.innerHTML = ""; };
+  ed.querySelector("#edBack").addEventListener("click", closeEditor);
+  ed.querySelector("#edCancel").addEventListener("click", closeEditor);
+  ed.querySelector("#edSave").addEventListener("click", async ()=>{
+    const title = (ed.querySelector("#fTitle")?.value || "").trim();
+    if (!title){ toast("Title is required"); return; }
+    const obj = { id: src.id, type: src.type, title, favorite: !!src.favorite, created: src.created || new Date().toISOString(), updated: new Date().toISOString() };
+    if (src.type === "password"){ obj.username = ed.querySelector("#fUser").value.trim(); obj.password = ed.querySelector("#fPass").value; obj.website = ed.querySelector("#fWeb").value.trim(); obj.category = ed.querySelector("#fCat").value; obj.notes = ed.querySelector("#fNotes").value.trim(); const strength=passwordStrength(obj.password); if(obj.password && strength.weak){ const warn=openModal(`<h3 class="mtitle">Weak Password</h3><p class="mtext">This password is easy to guess. Avoid common passwords, repeated characters, sequences, and short passwords. Use a longer, unique password with a mix of letters, numbers, and symbols.</p><div class="row"><button class="btn ghost" data-close>Back</button></div>`); return; } }
+    else if (src.type === "note"){ obj.notes = ed.querySelector("#fNotes").value.trim(); }
+    else if (src.type === "card"){ obj.cardNumber = ed.querySelector("#fCardNumber").value.trim(); obj.cardHolder = ed.querySelector("#fCardHolder").value.trim(); obj.expiry = ed.querySelector("#fExpiry").value.trim(); obj.cvv = ed.querySelector("#fCvv").value.trim(); obj.bank = ed.querySelector("#fBank").value.trim(); obj.notes = ed.querySelector("#fNotes").value.trim(); }
+    else if (src.type === "identity"){ obj.fullName = ed.querySelector("#fFullName").value.trim(); obj.dob = ed.querySelector("#fDob").value.trim(); obj.idNumber = ed.querySelector("#fIdNumber").value.trim(); obj.passport = ed.querySelector("#fPassport").value.trim(); obj.address = ed.querySelector("#fAddress").value.trim(); obj.notes = ed.querySelector("#fNotes").value.trim(); }
+    const previousData = JSON.parse(JSON.stringify(state.data));
+    if (isNew) state.data.items.push(obj);
+    else { const i1 = state.data.items.findIndex(x=>x.id===src.id); if (i1>-1) state.data.items[i1] = obj; else { const i2 = state.data.archive.findIndex(x=>x.id===src.id); if (i2>-1) state.data.archive[i2] = obj; else { const i3 = state.data.trash.findIndex(x=>x.id===src.id); if (i3>-1) state.data.trash[i3] = obj; } } }
+    try{ await saveVault(); } catch(e){ state.data=previousData; toast("Save failed — changes reverted. Try again."); render(); return; }
+    closeEditor(); render(); toast(isNew ? "Saved" : "Updated");
+  });
+}
+
+function openChangePin(){
+  const w = openModal(`<h3 class="mtitle">Change PIN</h3><label class="flabel">Current PIN</label><input id="cpOld" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••••••"><label class="flabel">New PIN</label><input id="cpNew" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••••••"><label class="flabel">Confirm New PIN</label><input id="cpNew2" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••••••"><p class="mtext warn" style="margin-top:0">Your vault will be re-encrypted with the new PIN. If the operation fails, your current PIN and vault will remain unchanged.</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn gold" id="cpGo">Update PIN</button></div>`);
+  w.querySelector("#cpGo").addEventListener("click", async ()=>{
+    const oldPin = w.querySelector("#cpOld").value.trim(); const n1 = w.querySelector("#cpNew").value.trim(); const n2 = w.querySelector("#cpNew2").value.trim();
+    const pinError=validatePin(n1); if(pinError){ toast(pinError); return; }
+    if (n1 !== n2){ toast("New PINs do not match"); return; }
+    try{
+      const oldKdf = await kdfBytes(oldPin, state.meta.salt, state.meta.kdf); const oldKey = await bytesToKey(oldKdf.bytes);
+      const v = await aesDecrypt(oldKey, state.meta.masterVerifier); if (!v || v.ok !== VERIFIER_MASTER){ toast("Current PIN is incorrect"); return; }
+      const salt = newSalt(); const newKdf = await kdfBytes(n1, salt); const newKey = await bytesToKey(newKdf.bytes);
+      const masterVerifier = await aesEncrypt(newKey, { ok: VERIFIER_MASTER });
+      const nextMeta={...state.meta,salt,kdf:newKdf.kdf,masterVerifier};
+      await saveAllAtomic(nextMeta,state.data,newKey);
+      state.meta=nextMeta; state.key=newKey;
+      closeModal(w); render(); toast("PIN updated");
+    }catch(e){ console.error(e); toast("Update failed"); }
+  });
+}
+async function exportBackup(){
+  try{
+    if (!state.key){ toast("Vault is locked"); return; }
+    if (!state.meta.kdf) state.meta.kdf = "pbkdf2";
+
+    const vaultBlob = await aesEncrypt(state.key, state.data);
+    const payload = {
+      app: "MyPassword",
+      version: 1,
+      exported: new Date().toISOString(),
+      salt: state.meta.salt,
+      kdf: state.meta.kdf,
+      masterVerifier: state.meta.masterVerifier,
+      vault: vaultBlob
+    };
+
+    // Optional SHA-256 checksum (detects accidental changes; it is not an authenticity signature).
+    try {
+      const sigData = payload.salt + ":" + payload.masterVerifier + ":" + payload.vault;
+      const hashBuf = await SUB.digest("SHA-256", enc.encode(sigData));
+      payload.checksum = b64(hashBuf);
+    } catch(e) { /* signature is optional */ }
+
+    const json = JSON.stringify(payload);
+    const d = new Date();
+    const filename = "MyPassword-Backup-" + d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + ".json";
+
+    try {
+      const file = new File([json], filename, { type:"application/json" });
+      if (navigator.canShare && navigator.canShare({ files:[file] })){
+        await navigator.share({ files:[file], title:"MyPassword Backup", text:"Encrypted MyPassword vault backup" });
+        toast("Backup shared");
+        return;
+      }
+    } catch(err) {
+      if (err && err.name === "AbortError") return;
+    }
+
+    const blob = new Blob([json], { type:"application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.rel = "noopener";
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1200);
+    toast("Backup downloaded");
+  } catch(e) {
+    console.error("Export error:", e);
+    toast("Export failed");
+  }
+}
+
+/* ============ IMPORT (robust, with fallback KDF) ============ */
+async function importBackupFromFile(file, pin){
+  // 1. Reject oversized backups before parsing
+  if (!file || !Number.isFinite(file.size) || file.size > 25*1024*1024) throw new Error("Backup file is too large (maximum 25 MB)");
+  let text;
+  try { text = await file.text(); }
+  catch(e) { throw new Error("Could not read file"); }
+
+  // 2. Strip BOM if present
+  if (text && text.charCodeAt(0) === 0xFEFF) text = text.substring(1);
+
+  // 3. Parse JSON
+  let payload;
+  try { payload = JSON.parse(text); }
+  catch(e) { throw new Error("File is not valid JSON"); }
+
+  // 4. Validate structure
+  if (!payload || typeof payload !== "object") throw new Error("Invalid backup format");
+  if (payload.app !== "MyPassword") throw new Error("Not a MyPassword backup file");
+  if (payload.version !== 1) throw new Error("Unsupported backup version");
+  if (typeof payload.salt !== "string" || payload.salt.length > 256 || typeof payload.masterVerifier !== "string" || payload.masterVerifier.length > 4096 || typeof payload.vault !== "string" || payload.vault.length > 25*1024*1024) throw new Error("Backup fields are invalid or too large");
+  if (!/^[A-Za-z0-9+/=]+$/.test(payload.salt)) throw new Error("Invalid backup salt");
+
+  // 5. Verify the optional checksum. Legacy backups without it remain supported.
+  if (payload.checksum) {
+    if (typeof payload.checksum !== "string" || !/^[A-Za-z0-9+/=]{40,64}$/.test(payload.checksum)) throw new Error("Backup checksum is invalid");
+    const checksumData = payload.salt + ":" + payload.masterVerifier + ":" + payload.vault;
+    const checksum = b64(await SUB.digest("SHA-256", enc.encode(checksumData)));
+    if (checksum !== payload.checksum) throw new Error("Backup checksum failed. The file may be damaged or modified.");
+  }
+
+  // 6. Determine kdf order (try the recorded one first, fallback to the other)
+  const primaryKdf = (payload.kdf === "argon2id") ? "argon2id" : "pbkdf2";
+  const kdfOrder = primaryKdf === "argon2id" ? ["argon2id", "pbkdf2"] : ["pbkdf2", "argon2id"];
+
+  // 7. Try each kdf
+  let derivedKey = null;
+  let usedKdf = null;
+
+  for (const kdfName of kdfOrder) {
+    if (kdfName === "argon2id") {
+      await waitForArgon2IfNeeded("argon2id", 12000);
+      if (!window.__argon2Ready || typeof argon2 === "undefined") {
+        // Can't try this path
+        continue;
+      }
+    }
+    try {
+      const kdfResult = await kdfBytes(pin, payload.salt, kdfName);
+      const key = await bytesToKey(kdfResult.bytes);
+      const v = await aesDecrypt(key, payload.masterVerifier);
+      if (v && v.ok === VERIFIER_MASTER) {
+        derivedKey = key;
+        usedKdf = kdfResult.kdf;
+        break;
+      }
+    } catch(e) {
+      // Wrong PIN for this kdf — try next
+      continue;
+    }
+  }
+
+  if (!derivedKey) {
+    // If we couldn't try argon2id at all, mention that
+    if (kdfOrder.includes("argon2id") && (!window.__argon2Ready || typeof argon2 === "undefined")) {
+      throw new Error("Argon2 not available. Check your internet connection and try again.");
+    }
+    throw new Error("Incorrect backup PIN");
+  }
+
+  // 8. Decrypt vault
+  let restored;
+  try { restored = await aesDecrypt(derivedKey, payload.vault); }
+  catch(e) { throw new Error("Failed to decrypt vault data"); }
+
+  if (!restored || typeof restored !== "object" || Array.isArray(restored)) throw new Error("Vault data is corrupted");
+  for (const key of ["items","archive","trash"]) { if (restored[key] != null && !Array.isArray(restored[key])) throw new Error("Backup structure is invalid"); }
+  const allItems=[...(restored.items||[]),...(restored.archive||[]),...(restored.trash||[])];
+  if (allItems.length > 10000 || allItems.some(it=>!it || typeof it !== "object" || Array.isArray(it) || typeof it.title !== "string" || it.title.length > 10000 || typeof it.type !== "string" || it.type.length > 100)) throw new Error("Backup contains invalid or excessive records");
+
+  // 9. Prepare new data + meta
+  const newData = {
+    items:   Array.isArray(restored.items)   ? restored.items   : [],
+    archive: Array.isArray(restored.archive) ? restored.archive : [],
+    trash:   Array.isArray(restored.trash)   ? restored.trash   : []
+  };
+
+  const newMeta = Object.assign({}, state.meta, {
+    salt: payload.salt,
+    kdf: usedKdf,
+    masterVerifier: payload.masterVerifier,
+  });
+
+  // 10. Atomic save (meta + vault together, so no partial state)
+  await saveAllAtomic(newMeta, newData, derivedKey);
+
+  // 11. Commit to memory
+  state.meta = newMeta;
+  state.data = newData;
+  state.key = derivedKey;
+  state.failCount = 0;
+  state.lockUntil = 0;
+}
+
+function openImport(){
+  const w = openModal(`
+    <h3 class="mtitle">Import Backup</h3>
+    <p class="mtext">Select your encrypted backup file and enter the PIN used when it was exported.</p>
+    <input type="file" id="impFile" class="file-in" accept=".json,.mpauth,application/json,application/octet-stream">
+    <label class="flabel">Backup PIN</label>
+    <input id="impPin" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••••••">
+    <p class="mtext warn" style="margin-top:0">Importing replaces all current vault data. A failed import should leave the current vault unchanged.</p>
+    <div class="row">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn gold" id="impGo">Import</button>
+    </div>
+  `);
+
+  w.querySelector("#impGo").addEventListener("click", async ()=>{
+    const fileInput = w.querySelector("#impFile");
+    const pin = w.querySelector("#impPin").value.trim();
+
+    if (!fileInput.files || !fileInput.files[0]){ toast("Select a backup file"); return; }
+    if (!pin){ toast("Enter the backup PIN"); return; }
+
+    const btn = w.querySelector("#impGo");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Importing…";
+
+    try {
+      await importBackupFromFile(fileInput.files[0], pin);
+      closeModal(w);
+      render();
+      toast("Backup restored successfully");
+    } catch(e) {
+      console.error("Import failed:", e);
+      toast(e.message || "Import failed");
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+}
+
+function openWipe(){
+  const w = openModal(`<h3 class="mtitle">Erase All Data?</h3><p class="mtext warn">Every item, archived entry and trash entry will be permanently destroyed. The app will restart from PIN setup.</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn danger" id="wpGo">Erase Everything</button></div>`);
+  w.querySelector("#wpGo").addEventListener("click", async ()=>{ closeModal(w); await resetVault(); });
+}
+
+async function waitForArgon2IfNeeded(preferredKdf, timeoutMs){
+  if (preferredKdf !== "argon2id") return;
+  if (window.__argon2Ready === true && typeof argon2 !== "undefined") return;
+  if (window.__argon2Ready === false) return;
+  const timeout = timeoutMs || 12000;
+  const start = Date.now();
+  while (Date.now() - start < timeout){
+    if (window.__argon2Ready === true && typeof argon2 !== "undefined") return;
+    if (window.__argon2Ready === false) return;
+    await new Promise(r=>setTimeout(r, 150));
+  }
+}
+
+async function requestStoragePersistence(){
+  try{
+    if (!navigator.storage) return {persisted:false,estimate:null};
+    let persisted=await navigator.storage.persisted?.();
+    if (!persisted && navigator.storage.persist) persisted=await navigator.storage.persist();
+    const estimate=await navigator.storage.estimate?.();
+    return {persisted:!!persisted,estimate};
+  }catch(e){ return {persisted:false,estimate:null}; }
+}
+async function updateStorageStatus(){
+  const status=document.getElementById("storageStatus");
+  const detail=document.getElementById("storageDetail");
+  if(!status||!detail)return;
+  const result=await requestStoragePersistence();
+  const est=result.estimate||{};
+  const used=Number(est.usage)||0, quota=Number(est.quota)||0;
+  const format=n=>n<1024?`${n} B`:n<1024*1024?`${(n/1024).toFixed(1)} KB`:`${(n/1024/1024).toFixed(1)} MB`;
+  status.textContent=result.persisted?"Device storage protection: enabled":"Device storage protection: not guaranteed";
+  status.classList.toggle("warn",!result.persisted);
+  detail.textContent=quota?`Estimated app storage: ${format(used)} used of ${format(quota)} available. Encrypted local storage is used. Browser/device storage may still be cleared or lost; export backups regularly.`:"Encrypted local storage is used. Storage quota could not be measured. Browser/device storage may still be cleared or lost; export backups regularly.";
+}
+
+// Prevent pull-to-refresh gestures inside the app's main screen on touch browsers.
+let refreshGestureStartY=null;
+document.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1)return;
+  const target=e.target;
+  if(target.closest("input,textarea,select,[contenteditable=true],.modal-wrap,#editorScreen"))return;
+  if(target.closest("#mainView"))refreshGestureStartY=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(refreshGestureStartY===null||e.touches.length!==1)return;
+  const app=document.getElementById("screen-app");
+  const main=document.getElementById("mainView");
+  if(!app?.classList.contains("active")||!main)return;
+  const delta=e.touches[0].clientY-refreshGestureStartY;
+  if(delta>0&&main.scrollTop<=0)e.preventDefault();
+},{passive:false});
+document.addEventListener("touchend",()=>{refreshGestureStartY=null;},{passive:true});
+document.addEventListener("touchcancel",()=>{refreshGestureStartY=null;},{passive:true});
+
+(async function boot(){
+  $("#crest1").innerHTML = logoMedallion();
+  $("#crest2").innerHTML = logoMedallion();
+  $("#logoMini").innerHTML = logoMedallion();
+  try{ const svg = logoMedallion(); const blob = new Blob([svg], { type: "image/svg+xml" }); const fav = document.getElementById("favicon"); if (fav) fav.href = URL.createObjectURL(blob); }catch(e){}
+  try{ db = await idbOpen(); }catch(e){ console.warn("IndexedDB unavailable", e); }
+  if(!db){ document.body.innerHTML='<div style="min-height:100vh;padding:32px;display:grid;place-items:center;background:#08080d;color:#f2f2f7;font:15px system-ui;text-align:center"><div><h2>Local Storage Unavailable</h2><p>MyPassword Vault cannot safely run because IndexedDB is unavailable. Enable browser storage or use a supported browser, then reopen the app.</p></div></div>'; return; }
+  try{ await requestStoragePersistence(); }catch(_){}
+  let meta = null;
+  try{ meta = await idbGet(META_KEY); }catch(e){}
+  try{ const storedFails=await idbGet("failedAttempts"); if(Number.isInteger(storedFails)&&storedFails>0) state.failCount=storedFails; state.lockUntil=state.failCount?Date.now()+Math.min(30000,Math.pow(2,Math.min(state.failCount,6))*400):0; }catch(_){}
+  if (meta && typeof meta === "object"){
+    Object.assign(state.meta, meta);
+    delete state.meta.autoLock; delete state.meta.lockOnTabSwitch; delete state.meta.hideOnBlur; delete state.meta.clipClear; delete state.meta.biometric;
+    delete state.meta.duressVerifier; delete state.meta.wipeAfter;
+    if (!state.meta.kdf) state.meta.kdf = "pbkdf2";
+  }
+  applyTheme(state.meta.theme || "royal");
+  if (!SUB){ document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;color:#fff">Secure crypto is not available in this browser.</div>'; return; }
+  if (!state.meta.salt || !state.meta.masterVerifier){ showSetup(); }
+  else { await waitForArgon2IfNeeded(state.meta.kdf); showUnlock(); }
+})();
+</script>
+</body>
+</html>
