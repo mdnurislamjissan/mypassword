@@ -426,7 +426,6 @@ const THEME_PREVIEW={
   amethyst:["#e9d5ff","#c084fc"]
 };
 const APP_VERSION="1.0.0";
-const RELEASE_LABEL="Personal Vault Prototype";
 const BUILD_YEAR=2026;
 function validatePin(pin){
   if(!/^\d{4,8}$/.test(pin)) return "PIN must contain 4 to 8 digits";
@@ -898,10 +897,9 @@ function viewSettings(){
       <div class="about">
         <div class="gem">${logoMedallion()}</div>
         <h3>MyPassword Vault</h3>
-        <p class="dev">Version ${APP_VERSION}</p><p class="dev">${RELEASE_LABEL}</p>
+        <p class="dev">Version ${APP_VERSION}</p>
         <p class="dev">Created by Md. Nur Islam Jissan</p>
         <p>Founder &amp; Developer</p>
-        <p>${RELEASE_LABEL} · ${BUILD_YEAR}</p>
         <div class="copyline">© ${y} Md. Nur Islam Jissan — All Rights Reserved</div>
       </div>
     </div>`;
